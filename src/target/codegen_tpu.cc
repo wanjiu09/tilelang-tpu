@@ -24,6 +24,7 @@
 
 #include "codegen_tpu.h"
 #include <tvm/arith/analyzer.h>
+#include <tvm/ir/transform.h>
 #include <tvm/runtime/registry.h>
 #include <tvm/tir/index_map.h>
 #include <tvm/tir/op.h>
@@ -47,11 +48,22 @@
 namespace tvm {
 namespace codegen {
 
+// Bit 0 enables rounding-mode reuse, bit 1 enables saturation-mode reuse.
+constexpr const char *kRVModeStateOption = "tl.tpu_rv_mode_state";
+TVM_REGISTER_PASS_CONFIG_OPTION(kRVModeStateOption, Integer);
+
 CodeGenTileLangTPU::CodeGenTileLangTPU(std::string target_chip,
                                        std::string target_programming_model)
     : target_chip_(std::move(target_chip)),
       target_programming_model_(std::move(target_programming_model)) {
   restrict_keyword_ = "global_addr_t";
+  if (target_chip_ == "bm1690e" && target_programming_model_ == "rv") {
+    const auto mask = tvm::transform::PassContext::Current()
+                          ->GetConfig<Integer>(kRVModeStateOption, Integer(3))
+                          .value().IntValue();
+    ICHECK(mask >= 0 && mask <= 3) << kRVModeStateOption << " expects 0..3";
+    rv_mode_mask_ = static_cast<int>(mask);
+  }
 }
 
 void CodeGenTileLangTPU::PrintFuncPrefix(std::ostream &) {}
@@ -117,6 +129,27 @@ std::string CodeGenTileLangTPU::Finish() {
               << "    bool default_stride;\n"
               << "} __tilelang_tpu_tensor_info;\n\n";
   return CodeGenC::Finish();
+}
+
+void CodeGenTileLangTPU::VisitStmt_(const SeqStmtNode *op) {
+  if (!rv_mode_mask_) {
+    CodeGenC::VisitStmt_(op);
+    return;
+  }
+  RVModeState modes;
+  for (const Stmt &stmt : op->seq) {
+    const auto *eval = stmt.as<EvaluateNode>();
+    const auto *call = eval ? eval->value.as<CallNode>() : nullptr;
+    if (call && call->op.same_as(builtin::call_extern())) {
+      rv_sequence_modes_ = &modes;
+      PrintStmt(stmt);
+      rv_sequence_modes_ = nullptr;
+    } else {
+      // A nested sequence (including each branch or loop body) starts fresh.
+      modes = {};
+      PrintStmt(stmt);
+    }
+  }
 }
 
 void CodeGenTileLangTPU::VisitStmt_(const tir::ForNode *op) {
@@ -605,6 +638,11 @@ inline std::vector<int> StrideIndicesForRank(int rank) {
 }
 
 void CodeGenTileLangTPU::VisitExpr_(const CallNode *op, std::ostream &os) {
+  // Consume the sequence state at the outer call. Nested expression emission
+  // cannot publish state, and an unaudited lowering leaves both fields unknown.
+  RVModeState *out_modes = std::exchange(rv_sequence_modes_, nullptr);
+  RVModeState modes = out_modes ? std::exchange(*out_modes, RVModeState{})
+                                : RVModeState{};
   auto handle_elementwise = [&, this](const std::string &operation) {
     ICHECK_EQ(op->args.size(), 4U)
         << "tl.tpu." << operation << " expects dst, lhs, and rhs";
@@ -663,7 +701,10 @@ void CodeGenTileLangTPU::VisitExpr_(const CallNode *op, std::ostream &os) {
                                src0_shape, src1_shape);
     } else {
       EmitRVElementwise(operation, dst, src0, src1, dst_dtype, src0_dtype,
-                        src1_dtype, dst_shape, src0_shape, src1_shape);
+                        src1_dtype, dst_shape, src0_shape, src1_shape, modes);
+      if (out_modes) {
+        *out_modes = modes;
+      }
     }
   };
   std::vector<std::string> inst;
@@ -1062,6 +1103,9 @@ void CodeGenTileLangTPU::VisitExpr_(const CallNode *op, std::ostream &os) {
           if (target_programming_model_ == "rv") {
             EmitRVMatrixCopy(src_var_id, src_is_global, dst_var_id,
                              dst_is_global, DataType::Float(32), rows, cols);
+            if (out_modes) {
+              *out_modes = modes;
+            }
           } else {
             EmitTPUKernelMatrixCopy(src_var_id, src_is_global, dst_var_id,
                                     dst_is_global, DataType::Float(32), rows,
@@ -1071,7 +1115,10 @@ void CodeGenTileLangTPU::VisitExpr_(const CallNode *op, std::ostream &os) {
         }
         if (target_programming_model_ == "rv") {
           EmitRVCopy(src_var_id, src_is_global, src_dtype, dst_var_id,
-                     dst_is_global, dst_dtype);
+                     dst_is_global, dst_dtype, modes);
+          if (out_modes) {
+            *out_modes = modes;
+          }
         } else {
           EmitTPUKernelCopy(src_var_id, src_is_global, src_dtype, dst_var_id,
                             dst_is_global, dst_dtype);
@@ -1101,6 +1148,10 @@ void CodeGenTileLangTPU::VisitExpr_(const CallNode *op, std::ostream &os) {
       double value = Downcast<FloatImm>(op->args[2])->value;
       if (target_programming_model_ == "rv") {
         EmitRVFill(data_, dtype, value);
+        // Materializing a scalar into CR and broadcasting it preserves both modes.
+        if (out_modes) {
+          *out_modes = modes;
+        }
       } else {
         EmitTPUKernelFill(data_, dtype, value);
       }
@@ -1192,7 +1243,9 @@ void CodeGenTileLangTPU::VisitExpr_(const CallNode *op, std::ostream &os) {
       }
       if (target_programming_model_ == "rv") {
         EmitRVGemm(a_access_data, b_access_data, c_access_data, a_dtype,
-                   b_dtype, c_dtype, trans_A, trans_B, accumulate, M, N, K);
+                   b_dtype, c_dtype, trans_A, trans_B, accumulate, M, N, K, modes);
+        // GEMM can use the incoming saturation setting. Its matrix instruction
+        // and optional quantization setup leave no known state for its successor.
       } else {
         EmitTPUKernelGemm(a_access_data, b_access_data, c_access_data, a_dtype,
                           b_dtype, c_dtype, trans_A, trans_B, accumulate, M, N,

@@ -233,10 +233,32 @@ void CodeGenTileLangTPU::EmitRVDescriptor(const std::string &tensor,
          << ");\n";
 }
 
+void CodeGenTileLangTPU::RequireRVRoundMode(RVModeState &state, int mode) {
+  if ((rv_mode_mask_ & 1) && state.round == mode) {
+    return;
+  }
+  PrintIndent();
+  stream << "rvt_cfg_round_mode(" << mode << ");\n";
+  state.round = mode;
+}
+
+void CodeGenTileLangTPU::RequireRVSaturation(RVModeState &state, bool symmetric,
+                                            bool floating) {
+  const auto value = std::make_pair(symmetric, floating);
+  if ((rv_mode_mask_ & 2) && state.saturation == value) {
+    return;
+  }
+  PrintIndent();
+  stream << "rvt_cfg_satu(" << static_cast<int>(symmetric) << ", "
+         << (floating ? "true" : "false") << ");\n";
+  state.saturation = value;
+}
+
 void CodeGenTileLangTPU::EmitRVCopy(const std::string &src, bool src_is_global,
                                     const std::string &src_dtype,
                                     const std::string &dst, bool dst_is_global,
-                                    const std::string &dst_dtype) {
+                                    const std::string &dst_dtype,
+                                    RVModeState &modes) {
   // The DMA descriptors deliberately use FREE layout.  A TileLang region can
   // be a sub-view whose logical width is smaller than its parent's physical
   // HW-aligned row, so recomputing an aligned stride from the region shape is
@@ -261,10 +283,8 @@ void CodeGenTileLangTPU::EmitRVCopy(const std::string &src, bool src_is_global,
         << "RV Tensor rvt_cvt_f2f only accepts supported floating-point "
            "source/destination types; integer conversion requires a distinct "
            "rvt_cvt_i2i/i2f/f2i lowering";
-    PrintIndent();
-    stream << "rvt_cfg_satu(0, true);\n";
-    PrintIndent();
-    stream << "rvt_cfg_round_mode(0);\n";
+    RequireRVSaturation(modes, false, true);
+    RequireRVRoundMode(modes, 0);
     PrintIndent();
     stream << "rvt_cvt_f2f(" << dst_register << ", " << src_register << ");\n";
     return;
@@ -335,7 +355,7 @@ void CodeGenTileLangTPU::EmitRVGemm(const std::string &a, const std::string &b,
                                     DataType b_dtype, DataType c_dtype,
                                     bool transpose_a, bool transpose_b,
                                     bool accumulate, int64_t m, int64_t n,
-                                    int64_t k) {
+                                    int64_t k, RVModeState &modes) {
   ICHECK(a_dtype == b_dtype)
       << "RV Tensor GEMM requires matching A/B dtypes, got " << a_dtype
       << " and " << b_dtype;
@@ -391,8 +411,7 @@ void CodeGenTileLangTPU::EmitRVGemm(const std::string &a, const std::string &b,
     EmitRVDescriptor(b, 9, false, RVDTypeName(b_dtype), true);
     EmitRVDescriptor(c, 10, false, RVDTypeName(c_dtype), true);
   }
-  PrintIndent();
-  stream << "rvt_cfg_satu(0, false);\n";
+  RequireRVSaturation(modes, false, false);
   PrintIndent();
   if (is_fp32) {
     const char *instruction = transpose_a
@@ -418,7 +437,8 @@ void CodeGenTileLangTPU::EmitRVElementwise(
     const std::string &operation, const std::string &dst,
     const std::string &src0, const std::string &src1, DataType dst_dtype,
     DataType src0_dtype, DataType src1_dtype, const std::vector<int> &dst_shape,
-    const std::vector<int> &src0_shape, const std::vector<int> &src1_shape) {
+    const std::vector<int> &src0_shape, const std::vector<int> &src1_shape,
+    RVModeState &modes) {
   CheckRVShape(dst_shape, operation.c_str(), "output");
   CheckRVShape(src0_shape, operation.c_str(), "lhs");
   CheckRVShape(src1_shape, operation.c_str(), "rhs");
@@ -459,10 +479,8 @@ void CodeGenTileLangTPU::EmitRVElementwise(
     EmitRVDescriptor(src1, 9, false, RVDTypeName(src1_dtype), true);
   }
   EmitRVDescriptor(dst, 10, false, RVDTypeName(dst_dtype), true);
-  PrintIndent();
-  stream << "rvt_cfg_satu(0, false);\n";
-  PrintIndent();
-  stream << "rvt_cfg_round_mode(0);\n";
+  RequireRVSaturation(modes, false, false);
+  RequireRVRoundMode(modes, 0);
   if (operation == "div") {
     PrintIndent();
     stream << "rvt_cfg_rsqrt_iter(3);\n";

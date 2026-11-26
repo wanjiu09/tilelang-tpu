@@ -29,6 +29,7 @@
 #include <tvm/tir/expr.h>
 #include <tvm/tir/op.h>
 
+#include <optional>
 #include <string>
 #include <unordered_map>
 #include <unordered_set>
@@ -48,6 +49,7 @@ public:
   // CodeGenC overrides required by the TPU source ABI.
   void PrintFuncPrefix(std::ostream &os) final;
   void PrintExtraAttrs(const PrimFunc &f, std::ostream &os) final;
+  void VisitStmt_(const SeqStmtNode *op) final;
   void VisitStmt_(const ForNode *op) final;
   void PrintStorageSync(const CallNode *op) final;
   void PrintStorageScope(const std::string &scope,
@@ -90,6 +92,16 @@ protected:
                        std::ostream &os) final; // NOLINT(*)
 
 private:
+  struct RVModeState {
+    std::optional<int> round;
+    std::optional<std::pair<bool, bool>> saturation;
+  };
+  // Non-null only while dispatching a direct call in a straight-line sequence.
+  RVModeState *rv_sequence_modes_{nullptr};
+  int rv_mode_mask_{0};
+  void RequireRVRoundMode(RVModeState &state, int mode);
+  void RequireRVSaturation(RVModeState &state, bool symmetric, bool floating);
+
   struct SemanticTensorOperand {
     const VarNode *data_var{nullptr};
     std::string descriptor;
@@ -108,7 +120,8 @@ private:
                          bool dst_is_global, const std::string &dst_dtype);
   void EmitRVCopy(const std::string &src, bool src_is_global,
                   const std::string &src_dtype, const std::string &dst,
-                  bool dst_is_global, const std::string &dst_dtype);
+                  bool dst_is_global, const std::string &dst_dtype,
+                  RVModeState &modes);
   void EmitTPUKernelMatrixCopy(const std::string &src, bool src_is_global,
                                const std::string &dst, bool dst_is_global,
                                DataType dtype, int64_t rows, int64_t cols);
@@ -125,7 +138,7 @@ private:
   void EmitRVGemm(const std::string &a, const std::string &b,
                   const std::string &c, DataType a_dtype, DataType b_dtype,
                   DataType c_dtype, bool transpose_a, bool transpose_b,
-                  bool accumulate, int64_t m, int64_t n, int64_t k);
+                  bool accumulate, int64_t m, int64_t n, int64_t k, RVModeState &modes);
   void EmitTPUKernelElementwise(const std::string &operation,
                                 const std::string &dst, const std::string &src0,
                                 const std::string &src1, DataType dtype,
@@ -139,7 +152,7 @@ private:
                          DataType dst_dtype, DataType src0_dtype,
                          DataType src1_dtype, const std::vector<int> &dst_shape,
                          const std::vector<int> &src0_shape,
-                         const std::vector<int> &src1_shape);
+                         const std::vector<int> &src1_shape, RVModeState &modes);
   void EmitRVConstant(double value, const std::string &dtype);
   void EmitRVScalar(const std::string &operation, const std::string &dst,
                     const std::string &src, DataType dtype, double value);
