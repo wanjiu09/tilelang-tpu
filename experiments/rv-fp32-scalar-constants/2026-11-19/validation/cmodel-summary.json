@@ -1,0 +1,144 @@
+{
+  "base_git_commit": "122bc59aa0785a2bc1067c071984bc185b1c7b79",
+  "chip": "bm1690e",
+  "programming_model": "rv",
+  "runtime_mode": "cmodel",
+  "source_checks": 15,
+  "fills": {
+    "bf16": {
+      "byte_length": 68,
+      "byte_identical_to_baseline": true,
+      "matched_pytorch": true
+    },
+    "f32-inf": {
+      "byte_length": 136,
+      "byte_identical_to_baseline": true,
+      "matched_pytorch": true
+    },
+    "f32-maxnormal": {
+      "byte_length": 136,
+      "byte_identical_to_baseline": true,
+      "matched_pytorch": true
+    },
+    "f32-minnormal": {
+      "byte_length": 136,
+      "byte_identical_to_baseline": true,
+      "matched_pytorch": true
+    },
+    "f32-nan": {
+      "byte_length": 136,
+      "byte_identical_to_baseline": true,
+      "matched_pytorch": true
+    },
+    "f32-negative": {
+      "byte_length": 136,
+      "byte_identical_to_baseline": true,
+      "matched_pytorch": true
+    },
+    "f32-neginf": {
+      "byte_length": 136,
+      "byte_identical_to_baseline": true,
+      "matched_pytorch": true
+    },
+    "f32-negzero": {
+      "byte_length": 136,
+      "byte_identical_to_baseline": true,
+      "matched_pytorch": true
+    },
+    "f32-positive": {
+      "byte_length": 136,
+      "byte_identical_to_baseline": true,
+      "matched_pytorch": true
+    },
+    "f32-subnormal": {
+      "byte_length": 136,
+      "byte_identical_to_baseline": true,
+      "matched_pytorch": true
+    },
+    "f32-zero": {
+      "byte_length": 136,
+      "byte_identical_to_baseline": true,
+      "matched_pytorch": true
+    },
+    "fp16": {
+      "byte_length": 68,
+      "byte_identical_to_baseline": true,
+      "matched_pytorch": true
+    },
+    "fp8-e4m3": {
+      "byte_length": 34,
+      "byte_identical_to_baseline": true,
+      "matched_pytorch": true
+    },
+    "fp8-e5m2": {
+      "byte_length": 34,
+      "byte_identical_to_baseline": true,
+      "matched_pytorch": true
+    }
+  },
+  "math": {
+    "exp.float32": {
+      "shape": [
+        65,
+        33
+      ],
+      "baseline_final_bitwise_equal": true,
+      "sha256": "0ab2a39c750a2e6c510187fde0626d9dae01a20961d09b5568236f281d0a4201",
+      "max_abs_error": 4.76837158203125e-07,
+      "relative_error_at_max_abs": 1.0639675451784569e-07,
+      "max_rel_for_abs_expected_above_1e_minus_6": 1.1262095966912966e-07
+    },
+    "exp-extremes.float32": {
+      "shape": [
+        65,
+        33
+      ],
+      "baseline_final_bitwise_equal": true,
+      "sha256": "2ec624bf25d71b159fc09d50fe4805e36f34cfb898406e0d8d9cdf6ba869bd1c",
+      "max_abs_error": 5.172014448931176e+32,
+      "relative_error_at_max_abs": 3.1314489206124563e-06,
+      "max_rel_for_abs_expected_above_1e_minus_6": 3.1314489206124563e-06
+    },
+    "softmax.float32": {
+      "shape": [
+        65,
+        33
+      ],
+      "baseline_final_bitwise_equal": true,
+      "sha256": "28db0e19e8c813ee2c2b0868e4ff6cdc64aea3802bf8985cf23bd1c67ceb6def",
+      "max_abs_error": 3.725290298461914e-08,
+      "relative_error_at_max_abs": 3.09427122147099e-07,
+      "max_rel_for_abs_expected_above_1e_minus_6": 4.711992573902535e-07
+    }
+  },
+  "demos": {
+    "moe-experts": {
+      "dtype": "float16",
+      "metrics": {
+        "atol": 0.01,
+        "element_count": 1024,
+        "finite": true,
+        "max_abs_error": 0.0,
+        "mean_abs_error": 0.0,
+        "mismatched_elements": 0,
+        "passed": true,
+        "rtol": 0.01
+      }
+    },
+    "w8a16-mlp": {
+      "dtype": "float16",
+      "metrics": {
+        "atol": 0.01,
+        "element_count": 8192,
+        "finite": true,
+        "max_abs_error": 0.015625,
+        "mean_abs_error": 9.172552381642163e-06,
+        "mismatched_elements": 0,
+        "passed": true,
+        "rtol": 0.01
+      }
+    }
+  },
+  "baseline_isolated_cmodel_processes": 17,
+  "final_isolated_cmodel_processes": 19
+}

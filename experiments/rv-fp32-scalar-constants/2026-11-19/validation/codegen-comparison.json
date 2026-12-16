@@ -1,0 +1,42 @@
+{
+  "exp.float32": {
+    "removed_fp32_cast_source_sites": 13,
+    "remaining_int32_cast_source_sites": 2,
+    "only_change": "remove FP32-to-FP32 tpu_cast lines"
+  },
+  "softmax.float32": {
+    "removed_fp32_cast_source_sites": 14,
+    "remaining_int32_cast_source_sites": 2,
+    "only_change": "remove FP32-to-FP32 tpu_cast lines"
+  },
+  "moe_experts": {
+    "removed_fp32_cast_source_sites": 18,
+    "remaining_int32_cast_source_sites": 2,
+    "only_change": "remove FP32-to-FP32 tpu_cast lines",
+    "baseline_elf": {
+      "static_tpu_cast_calls": 20,
+      "kernel_body_bytes": 12194,
+      "sha256": "fd76e7071357f43deed1f543b225d687363a535e60e7d4a4188f1d4b048c1194"
+    },
+    "final_elf": {
+      "static_tpu_cast_calls": 2,
+      "kernel_body_bytes": 12816,
+      "sha256": "bdc189b615b86f8312ec47a555d237d607e8b36e2b842b340c7c36015fbd847b"
+    }
+  },
+  "w8a16_mlp": {
+    "removed_fp32_cast_source_sites": 21,
+    "remaining_int32_cast_source_sites": 2,
+    "only_change": "remove FP32-to-FP32 tpu_cast lines",
+    "baseline_elf": {
+      "static_tpu_cast_calls": 23,
+      "kernel_body_bytes": 13628,
+      "sha256": "b99840957401bf421c52110e78711b5b86b99afd23827d3a5bc0917afd9fe2aa"
+    },
+    "final_elf": {
+      "static_tpu_cast_calls": 2,
+      "kernel_body_bytes": 14270,
+      "sha256": "c19f84700a0ac6e81febfc1c336ea0fd9e778c4aa82da12562c88d49ce05de5b"
+    }
+  }
+}

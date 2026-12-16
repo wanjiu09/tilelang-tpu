@@ -1,0 +1,27 @@
+{
+  "experiment": "FP32 scalar constants",
+  "device": "BM1690E",
+  "backend": "rv",
+  "code_commit": "3656bdd6db02eb4cc18c6eaf6ecd4123fa58bce7",
+  "base_commit": "122bc59aa0785a2bc1067c071984bc185b1c7b79",
+  "pcie_timing_samples": 2240,
+  "runs": {
+    "2026-11-19": {
+      "pcie_timing_samples": 2240,
+      "sources": {
+        "validation": {
+          "directory": "rv-scalar-constants-validation-20261119",
+          "coverage": "Build and pytest excerpts, code generation comparisons and 36 CModel runs"
+        },
+        "pcie": {
+          "directory": "rv-scalar-constants-pcie-20261119",
+          "coverage": "64 baseline and optimized sessions across W8A16 MLP and MoE experts"
+        }
+      },
+      "notes": [
+        "The measurement log retains the recorded start and pass events. Each row of *-samples.csv contains one formal session's timed observations from samples_us, excluding warmups and smoke runs. Host times are in microseconds per launch. A single observation includes one submission and synchronization. A batch16 observation covers 16 submissions and one synchronization, divided by 16.",
+        "All 64 session medians match pcie/paired-medians.csv. CModel wall times describe validation processes. The validation logs contain selected status and metric lines. The source hashes cover the compiler and test files listed in validation/tested-source.sha256."
+      ]
+    }
+  }
+}

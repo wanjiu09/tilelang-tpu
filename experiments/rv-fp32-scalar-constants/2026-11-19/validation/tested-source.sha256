@@ -1,0 +1,2 @@
+367c45ba7317aa517eb09ee72732f6b8dc41dbe053d3d83253d4ccc4034401c8  src/target/codegen_rv.cc
+7980c56f09eade5e5d604f7d171ca6c24b5903862c91bd04c377f3631f07ca11  testing/python/jit/test_tpu_rv_scalar_constants.py

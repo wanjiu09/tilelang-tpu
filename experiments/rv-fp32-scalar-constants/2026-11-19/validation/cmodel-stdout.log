@@ -1,0 +1,109 @@
+[baseline-exp-extremes.float32]
+kernel_launch success
+
+[baseline-exp.float32]
+kernel_launch success
+
+[baseline-fill-bf16]
+kernel_launch success
+
+[baseline-fill-f32-inf]
+kernel_launch success
+
+[baseline-fill-f32-maxnormal]
+kernel_launch success
+
+[baseline-fill-f32-minnormal]
+kernel_launch success
+
+[baseline-fill-f32-nan]
+kernel_launch success
+
+[baseline-fill-f32-negative]
+kernel_launch success
+
+[baseline-fill-f32-neginf]
+kernel_launch success
+
+[baseline-fill-f32-negzero]
+kernel_launch success
+
+[baseline-fill-f32-positive]
+kernel_launch success
+
+[baseline-fill-f32-subnormal]
+kernel_launch success
+
+[baseline-fill-f32-zero]
+kernel_launch success
+
+[baseline-fill-fp16]
+kernel_launch success
+
+[baseline-fill-fp8-e4m3]
+kernel_launch success
+
+[baseline-fill-fp8-e5m2]
+kernel_launch success
+
+[baseline-softmax.float32]
+kernel_launch success
+
+[final-demo-moe-experts.float16]
+{"dtype": "float16", "metrics": {"atol": 0.01, "element_count": 1024, "finite": true, "max_abs_error": 0.0, "mean_abs_error": 0.0, "mismatched_elements": 0, "passed": true, "rtol": 0.01}, "operation": "moe-experts", "status": "passed"}
+kernel_launch success
+
+[final-demo-w8a16-mlp.float16]
+{"dtype": "float16", "metrics": {"atol": 0.01, "element_count": 8192, "finite": true, "max_abs_error": 0.015625, "mean_abs_error": 9.172552381642163e-06, "mismatched_elements": 0, "passed": true, "rtol": 0.01}, "operation": "w8a16-mlp", "status": "passed"}
+kernel_launch success
+
+[final-exp-extremes.float32]
+kernel_launch success
+
+[final-exp.float32]
+kernel_launch success
+
+[final-fill-bf16]
+kernel_launch success
+
+[final-fill-f32-inf]
+kernel_launch success
+
+[final-fill-f32-maxnormal]
+kernel_launch success
+
+[final-fill-f32-minnormal]
+kernel_launch success
+
+[final-fill-f32-nan]
+kernel_launch success
+
+[final-fill-f32-negative]
+kernel_launch success
+
+[final-fill-f32-neginf]
+kernel_launch success
+
+[final-fill-f32-negzero]
+kernel_launch success
+
+[final-fill-f32-positive]
+kernel_launch success
+
+[final-fill-f32-subnormal]
+kernel_launch success
+
+[final-fill-f32-zero]
+kernel_launch success
+
+[final-fill-fp16]
+kernel_launch success
+
+[final-fill-fp8-e4m3]
+kernel_launch success
+
+[final-fill-fp8-e5m2]
+kernel_launch success
+
+[final-softmax.float32]
+kernel_launch success

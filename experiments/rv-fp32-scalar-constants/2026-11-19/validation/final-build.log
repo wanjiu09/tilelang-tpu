@@ -1,0 +1,8 @@
+[  1%] Building CXX object CMakeFiles/tilelang_objs.dir/src/target/codegen_rv.cc.o
+[ 94%] Built target tilelang_objs
+[ 96%] Linking CXX static library libtilelang.a
+[ 98%] Linking CXX shared library libtilelang_module.so
+[100%] Linking CXX shared library libtilelang.so
+[100%] Built target tilelang_static
+[100%] Built target tilelang
+[100%] Built target tilelang_module

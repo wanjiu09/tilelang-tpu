@@ -1,0 +1,12 @@
+{
+  "experiment": "FP32 scalar constant identity cast elimination on BM1690E",
+  "workloads": ["w8a16_mlp", "moe_experts"],
+  "comparisons": ["single synchronous launch", "16 same-stream asynchronous launches per synchronization"],
+  "pairs_per_comparison": 8,
+  "timed_samples_per_session": {"single": 50, "batch16": 20},
+  "session_statistic": "median of all timed observations, in microseconds per launch (batch total divided by 16)",
+  "primary": "latency reduction, 100 * (1 - exp(-mean(log(median_baseline / median_optimized)))) across the eight adjacent A/B or B/A process pairs",
+  "absolute_effect": "arithmetic mean of the eight paired differences in median microseconds per launch (baseline minus optimized)",
+  "uncertainty": "paired nonparametric percentile bootstrap over eight whole process pairs, 50000 draws, numpy default_rng seed 1690; interval is pointwise per comparison",
+  "validation": "confirm all 64 formal sessions, schedule/order and balance, declared batch size and raw timing, source/module/runner identities, same inputs and bitwise matching first and last outputs; exclude smoke, initial correctness launches and warmups"
+}
