@@ -484,10 +484,13 @@ void CodeGenTileLangTPU::EmitRVConstant(double value,
   } else {
     literal << std::scientific << std::setprecision(17) << value << "f";
   }
-  stream << "{\nscalar_t rv_scalar = {.f32 = " << literal.str() << "};\n"
-         << "rv_scalar = tpu_cast(rv_scalar, " << dtype
-         << ", DT_FP32, RM_HALF_TO_EVEN);\n"
-         << "uint64_t rv_bits = rv_scalar.u32;\n"
+  stream << "{\nscalar_t rv_scalar = {.f32 = " << literal.str() << "};\n";
+  // The .f32 initializer already supplies the bits consumed by an FP32 CR.
+  if (dtype != "DT_FP32") {
+    stream << "rv_scalar = tpu_cast(rv_scalar, " << dtype
+           << ", DT_FP32, RM_HALF_TO_EVEN);\n";
+  }
+  stream << "uint64_t rv_bits = rv_scalar.u32;\n"
          << "rvt_cr(1, PRECISION(" << dtype << "), "
          << (dtype == "DT_INT32" ? "SIGN(" : "FP8TYPE(") << dtype
          << "), &rv_bits);\n}\n";
