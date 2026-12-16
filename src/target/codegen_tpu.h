@@ -29,6 +29,8 @@
 #include <tvm/tir/expr.h>
 #include <tvm/tir/op.h>
 
+#include <array>
+#include <optional>
 #include <string>
 #include <unordered_map>
 #include <unordered_set>
@@ -49,6 +51,7 @@ public:
   void PrintFuncPrefix(std::ostream &os) final;
   void PrintExtraAttrs(const PrimFunc &f, std::ostream &os) final;
   void VisitStmt_(const ForNode *op) final;
+  void VisitStmt_(const SeqStmtNode *op) final;
   void PrintStorageSync(const CallNode *op) final;
   void PrintStorageScope(const std::string &scope,
                          std::ostream &os) final; // NOLINT(*)
@@ -116,15 +119,14 @@ private:
                         const std::string &dst, bool dst_is_global,
                         DataType dtype, int64_t rows, int64_t cols);
   void EmitTPUKernelFill(const std::string &dst, DataType dtype, double value);
-  void EmitRVFill(const std::string &dst, DataType dtype, double value);
+  void EmitRVFill(const SemanticTensorOperand &dst, double value);
   void EmitTPUKernelGemm(const std::string &a, const std::string &b,
                          const std::string &c, DataType a_dtype,
                          DataType b_dtype, DataType c_dtype, bool transpose_a,
                          bool transpose_b, bool accumulate, int64_t m,
                          int64_t n, int64_t k);
-  void EmitRVGemm(const std::string &a, const std::string &b,
-                  const std::string &c, DataType a_dtype, DataType b_dtype,
-                  DataType c_dtype, bool transpose_a, bool transpose_b,
+  void EmitRVGemm(const SemanticTensorOperand &a, const SemanticTensorOperand &b,
+                  const SemanticTensorOperand &c, bool transpose_a, bool transpose_b,
                   bool accumulate, int64_t m, int64_t n, int64_t k);
   void EmitTPUKernelElementwise(const std::string &operation,
                                 const std::string &dst, const std::string &src0,
@@ -170,6 +172,9 @@ private:
   void EmitRVDescriptor(const std::string &tensor, int register_id,
                         bool is_global, const std::string &dtype,
                         bool hw_aligned);
+  void BindRVWholeLocalTile(const SemanticTensorOperand &operand, int register_id);
+  // TR8..10 for whole HW-aligned local views in one straight-line sequence.
+  std::optional<std::array<const VarNode *, 3>> rv_whole_tile_bindings_;
   // Shared extended semantic validation preserves the existing TPU-Kernel ABI.
   // RV instruction sequences are implemented in codegen_rv.cc.
   bool TryEmitTPUSemantic(const CallNode *op, const std::string &op_name);

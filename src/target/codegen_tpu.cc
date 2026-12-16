@@ -119,6 +119,34 @@ std::string CodeGenTileLangTPU::Finish() {
   return CodeGenC::Finish();
 }
 
+// Only these direct calls can carry TR bindings to the next statement. Other
+// statements (including a branch or loop) start independent sequences inside.
+static bool CanShareRVTileBindings(const Stmt &stmt) {
+  const auto *evaluate = stmt.as<EvaluateNode>();
+  const auto *call = evaluate ? evaluate->value.as<CallNode>() : nullptr;
+  if (!call || !call->op.same_as(builtin::call_extern()) || call->args.empty()) {
+    return false;
+  }
+  const auto *name = call->args[0].as<StringImmNode>();
+  return name && (name->value == "tl.tpu.fill" || name->value == "tl.tpu.gemm");
+}
+
+void CodeGenTileLangTPU::VisitStmt_(const SeqStmtNode *op) {
+  if (target_programming_model_ != "rv") {
+    CodeGenC::VisitStmt_(op);
+    return;
+  }
+  for (const Stmt &stmt : op->seq) {
+    if (!CanShareRVTileBindings(stmt)) {
+      rv_whole_tile_bindings_.reset();
+    } else if (!rv_whole_tile_bindings_) {
+      rv_whole_tile_bindings_.emplace();
+    }
+    PrintStmt(stmt);
+  }
+  rv_whole_tile_bindings_.reset();
+}
+
 void CodeGenTileLangTPU::VisitStmt_(const tir::ForNode *op) {
   ICHECK(op->kind == tir::ForKind::kSerial ||
          op->kind == tir::ForKind::kUnrolled)
@@ -1094,15 +1122,13 @@ void CodeGenTileLangTPU::VisitExpr_(const CallNode *op, std::ostream &os) {
       ICHECK(destination.is_local)
           << op_name
           << " destination must have a compiler-owned local descriptor";
-      const auto &data_ = destination.descriptor;
-      auto dtype = destination.dtype;
       const auto *value_node = op->args[2].as<FloatImmNode>();
       ICHECK(value_node) << op_name << " currently requires a floating literal";
       double value = Downcast<FloatImm>(op->args[2])->value;
       if (target_programming_model_ == "rv") {
-        EmitRVFill(data_, dtype, value);
+        EmitRVFill(destination, value);
       } else {
-        EmitTPUKernelFill(data_, dtype, value);
+        EmitTPUKernelFill(destination.descriptor, destination.dtype, value);
       }
     } else if (op_name == "tl.tpu.gemm") {
       ICHECK_EQ(op->args.size(), 10U)
@@ -1125,9 +1151,6 @@ void CodeGenTileLangTPU::VisitExpr_(const CallNode *op, std::ostream &os) {
              c_operand.data_var != b_operand.data_var)
           << op_name
           << " output/accumulator C must use storage distinct from A and B";
-      const auto &a_access_data = a_operand.descriptor;
-      const auto &b_access_data = b_operand.descriptor;
-      const auto &c_access_data = c_operand.descriptor;
 
       const auto *m_imm = op->args[6].as<IntImmNode>();
       const auto *n_imm = op->args[7].as<IntImmNode>();
@@ -1191,12 +1214,12 @@ void CodeGenTileLangTPU::VisitExpr_(const CallNode *op, std::ostream &os) {
             << op_name << " local.matrix storage is reserved for FP32 GEMM";
       }
       if (target_programming_model_ == "rv") {
-        EmitRVGemm(a_access_data, b_access_data, c_access_data, a_dtype,
-                   b_dtype, c_dtype, trans_A, trans_B, accumulate, M, N, K);
+        EmitRVGemm(a_operand, b_operand, c_operand, trans_A, trans_B,
+                   accumulate, M, N, K);
       } else {
-        EmitTPUKernelGemm(a_access_data, b_access_data, c_access_data, a_dtype,
-                          b_dtype, c_dtype, trans_A, trans_B, accumulate, M, N,
-                          K);
+        EmitTPUKernelGemm(a_operand.descriptor, b_operand.descriptor,
+                          c_operand.descriptor, a_dtype, b_dtype, c_dtype,
+                          trans_A, trans_B, accumulate, M, N, K);
       }
     } else if (op_name == "tl.tpu.sub") {
       handle_elementwise("sub");
@@ -1585,6 +1608,7 @@ void CodeGenTileLangTPU::PrintVecElemLoadExpr(DataType t, int i,
 
 void CodeGenTileLangTPU::AddFunction(const PrimFunc &f) {
   this->InitFuncState(f);
+  rv_whole_tile_bindings_.reset();
   buffer_shape.clear();
   buffer_stride.clear();
   buffer_addrs_.clear();

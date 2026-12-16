@@ -322,20 +322,35 @@ void CodeGenTileLangTPU::EmitRVMatrixCopy(const std::string &src,
   }
 }
 
-void CodeGenTileLangTPU::EmitRVFill(const std::string &dst, DataType dtype,
+void CodeGenTileLangTPU::BindRVWholeLocalTile(const SemanticTensorOperand &operand,
+                                              int register_id) {
+  // ParseWholeBufferRegion proved that this live allocation has one dtype,
+  // shape and base address. All callers request its whole HW-aligned view.
+  if (rv_whole_tile_bindings_) {
+    auto &bound = rv_whole_tile_bindings_->at(register_id - 8);
+    if (bound == operand.data_var) {
+      return;
+    }
+    bound = operand.data_var;
+  }
+  EmitRVDescriptor(operand.descriptor, register_id, false,
+                   RVDTypeName(operand.dtype), true);
+}
+
+void CodeGenTileLangTPU::EmitRVFill(const SemanticTensorOperand &dst,
                                     double value) {
-  const auto type = RVDTypeName(dtype);
-  EmitRVDescriptor(dst, 10, false, type, true);
-  EmitRVConstant(value, type);
+  BindRVWholeLocalTile(dst, 10);
+  EmitRVConstant(value, RVDTypeName(dst.dtype));
   stream << "rvt_cp(10, 1);\n";
 }
 
-void CodeGenTileLangTPU::EmitRVGemm(const std::string &a, const std::string &b,
-                                    const std::string &c, DataType a_dtype,
-                                    DataType b_dtype, DataType c_dtype,
+void CodeGenTileLangTPU::EmitRVGemm(const SemanticTensorOperand &a,
+                                    const SemanticTensorOperand &b,
+                                    const SemanticTensorOperand &c,
                                     bool transpose_a, bool transpose_b,
                                     bool accumulate, int64_t m, int64_t n,
                                     int64_t k) {
+  const auto a_dtype = a.dtype, b_dtype = b.dtype, c_dtype = c.dtype;
   ICHECK(a_dtype == b_dtype)
       << "RV Tensor GEMM requires matching A/B dtypes, got " << a_dtype
       << " and " << b_dtype;
@@ -370,6 +385,10 @@ void CodeGenTileLangTPU::EmitRVGemm(const std::string &a, const std::string &b,
   ICHECK_LT(n, 1 << 16);
   ICHECK_LT(k, 1 << 16);
 
+  // Only FP16/BF16 fmm2 is audited for cross-operation descriptor reuse.
+  if (is_fp32 || is_fp8) {
+    rv_whole_tile_bindings_.reset();
+  }
   if (is_fp32) {
     constexpr int64_t kElementsPerEU = 16;
     auto emit_matrix = [&](const std::string &tensor, int register_id,
@@ -383,13 +402,13 @@ void CodeGenTileLangTPU::EmitRVGemm(const std::string &a, const std::string &b,
              << ", .c=" << cols / kElementsPerEU
              << ", .h=1, .w=" << kElementsPerEU << "}, (int *)NULL);\n";
     };
-    emit_matrix(a, 8, transpose_a ? k : m, transpose_a ? m : k);
-    emit_matrix(b, 9, k, n);
-    emit_matrix(c, 10, m, n);
+    emit_matrix(a.descriptor, 8, transpose_a ? k : m, transpose_a ? m : k);
+    emit_matrix(b.descriptor, 9, k, n);
+    emit_matrix(c.descriptor, 10, m, n);
   } else {
-    EmitRVDescriptor(a, 8, false, RVDTypeName(a_dtype), true);
-    EmitRVDescriptor(b, 9, false, RVDTypeName(b_dtype), true);
-    EmitRVDescriptor(c, 10, false, RVDTypeName(c_dtype), true);
+    BindRVWholeLocalTile(a, 8);
+    BindRVWholeLocalTile(b, 9);
+    BindRVWholeLocalTile(c, 10);
   }
   PrintIndent();
   stream << "rvt_cfg_satu(0, false);\n";
