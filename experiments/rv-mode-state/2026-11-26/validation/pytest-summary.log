@@ -1,0 +1,5 @@
+FAILED testing/python/jit/test_tpu_core_codegen.py::test_bm1690e_pcie_core_ops_compile_and_link_without_loading[False-tpukernel]
+FAILED testing/python/jit/test_tpu_core_codegen.py::test_bm1690e_pcie_core_ops_compile_and_link_without_loading[False-rv]
+FAILED testing/python/jit/test_tpu_core_codegen.py::test_bm1690e_pcie_core_ops_compile_and_link_without_loading[True-tpukernel]
+FAILED testing/python/jit/test_tpu_core_codegen.py::test_bm1690e_pcie_core_ops_compile_and_link_without_loading[True-rv]
+4 failed, 227 passed, 70462 warnings in 7.70s

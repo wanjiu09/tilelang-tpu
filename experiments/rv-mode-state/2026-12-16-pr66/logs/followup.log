@@ -1,0 +1,4 @@
+decode_p16_l2048_scrambled -2.603 -2.505 -2.528
+moe_balanced -2.673 -2.435 -2.012
+moe_t64_balanced -0.849 -2.178 -2.153
+moe_t64_hot -0.559 -0.46 -0.361

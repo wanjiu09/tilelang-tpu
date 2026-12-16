@@ -1,0 +1,238 @@
+{
+  "w8a16_mlp": {
+    "0": {
+      "static": {
+        "satu": 19,
+        "round": 16
+      },
+      "dynamic": {
+        "satu": 676,
+        "round": 532
+      },
+      "loops": [
+        [
+          "by",
+          4
+        ],
+        [
+          "bz",
+          4
+        ],
+        [
+          "kk",
+          4
+        ]
+      ],
+      "sha256": "e06dc6a0c8e7292930e2e909329dc862bb96dc4f0fdd8c132497c0104faeb43a",
+      "removed_lines": []
+    },
+    "1": {
+      "static": {
+        "satu": 19,
+        "round": 8
+      },
+      "dynamic": {
+        "satu": 676,
+        "round": 260
+      },
+      "loops": [
+        [
+          "by",
+          4
+        ],
+        [
+          "bz",
+          4
+        ],
+        [
+          "kk",
+          4
+        ]
+      ],
+      "sha256": "fb811b8f2ad2ccb4c36a4cbeeb50f99192f55b8c357d06fec81b4f051cc9f8e1",
+      "removed_lines": [
+        136,
+        148,
+        159,
+        356,
+        363,
+        370,
+        382,
+        393
+      ]
+    },
+    "2": {
+      "static": {
+        "satu": 13,
+        "round": 16
+      },
+      "dynamic": {
+        "satu": 484,
+        "round": 532
+      },
+      "loops": [
+        [
+          "by",
+          4
+        ],
+        [
+          "bz",
+          4
+        ],
+        [
+          "kk",
+          4
+        ]
+      ],
+      "sha256": "ea30f561f0171e54c3e48ab22a4f4c0997e0afe80c7333d7454119a3f9ecbb9c",
+      "removed_lines": [
+        172,
+        192,
+        355,
+        362,
+        381,
+        406
+      ]
+    },
+    "3": {
+      "static": {
+        "satu": 13,
+        "round": 8
+      },
+      "dynamic": {
+        "satu": 484,
+        "round": 260
+      },
+      "loops": [
+        [
+          "by",
+          4
+        ],
+        [
+          "bz",
+          4
+        ],
+        [
+          "kk",
+          4
+        ]
+      ],
+      "sha256": "d373a084020e4b205cfb5e9b4f00aa22328a50f1f99368e92b51789f820d349f",
+      "removed_lines": [
+        136,
+        148,
+        159,
+        172,
+        192,
+        355,
+        356,
+        362,
+        363,
+        370,
+        381,
+        382,
+        393,
+        406
+      ]
+    }
+  },
+  "moe_experts": {
+    "0": {
+      "static": {
+        "satu": 16,
+        "round": 13
+      },
+      "dynamic": {
+        "satu": 64,
+        "round": 52
+      },
+      "loops": [
+        [
+          "expert",
+          4
+        ]
+      ],
+      "sha256": "92c9a3b9a356c92a658db4ed8549444de6d1481fd9b73353d040d2d7183ca53d",
+      "removed_lines": []
+    },
+    "1": {
+      "static": {
+        "satu": 16,
+        "round": 5
+      },
+      "dynamic": {
+        "satu": 64,
+        "round": 20
+      },
+      "loops": [
+        [
+          "expert",
+          4
+        ]
+      ],
+      "sha256": "f7a8facb52a5e424ca761e429a1d13babedd428d8683a70bffef63f3eea488c3",
+      "removed_lines": [
+        119,
+        131,
+        142,
+        154,
+        165,
+        354,
+        361,
+        368
+      ]
+    },
+    "2": {
+      "static": {
+        "satu": 13,
+        "round": 13
+      },
+      "dynamic": {
+        "satu": 52,
+        "round": 52
+      },
+      "loops": [
+        [
+          "expert",
+          4
+        ]
+      ],
+      "sha256": "0378c83631cc1654c1409b8734b0d4bf036f6a14033e77e93b20d02acfbd6de0",
+      "removed_lines": [
+        183,
+        353,
+        360
+      ]
+    },
+    "3": {
+      "static": {
+        "satu": 13,
+        "round": 5
+      },
+      "dynamic": {
+        "satu": 52,
+        "round": 20
+      },
+      "loops": [
+        [
+          "expert",
+          4
+        ]
+      ],
+      "sha256": "e23fb6c04cbd2131debf00edc63895409d1f718234d4f8f973368893cb125a0a",
+      "removed_lines": [
+        119,
+        131,
+        142,
+        154,
+        165,
+        183,
+        353,
+        354,
+        360,
+        361,
+        368
+      ]
+    }
+  }
+}

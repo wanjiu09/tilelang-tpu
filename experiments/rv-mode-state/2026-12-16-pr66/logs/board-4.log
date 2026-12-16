@@ -1,0 +1,17 @@
+18:34:34 baseline 1 decode_p16_l2048_scrambled default 2026 rv passed
+18:34:36 optimized 1 decode_p16_l2048_scrambled default 2026 rv passed
+18:34:38 baseline 2 moe_t64_hot default 73 rv passed
+18:34:41 optimized 2 moe_t64_hot default 73 rv passed
+18:34:44 optimized 3 moe_t64_hot default 2026 rv passed
+18:34:46 baseline 3 moe_t64_hot default 2026 rv passed
+18:34:49 optimized 4 moe_t64_balanced default 2026 rv passed
+18:34:51 baseline 4 moe_t64_balanced default 2026 rv passed
+18:34:54 optimized 5 decode_p16_l2048_scrambled default 73 rv passed
+18:34:55 baseline 5 decode_p16_l2048_scrambled default 73 rv passed
+18:34:57 optimized 6 moe_balanced default 73 rv passed
+18:35:00 baseline 6 moe_balanced default 73 rv passed
+18:35:02 baseline 7 moe_t64_balanced default 73 rv passed
+18:35:05 optimized 7 moe_t64_balanced default 73 rv passed
+18:35:08 baseline 8 moe_balanced default 2026 rv passed
+18:35:10 optimized 8 moe_balanced default 2026 rv passed
+finished 4 8

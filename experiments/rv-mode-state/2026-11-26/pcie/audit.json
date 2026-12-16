@@ -1,0 +1,19 @@
+{
+  "smoke_sessions": 16,
+  "timed_sessions": 128,
+  "timed_kernel_launches": 28416,
+  "first_and_last_output_checks": 288,
+  "chip_temperature_range_C": [
+    43,
+    44
+  ],
+  "clock_pairs_tpu_ap": [
+    [
+      "1000M",
+      "2000M"
+    ]
+  ],
+  "healthy_idle_snapshots": 72,
+  "scheduling": "8 four-treatment Williams blocks per workload/timing; smoke excluded",
+  "interval": "Pointwise percentile bootstrap over 8 complete session blocks, 30000 resamples"
+}

@@ -1,0 +1,5 @@
+case,schedule,family,config_removed,fixed_workload,original_pct,repeat_1_pct,repeat_2_pct,confirmation_median_pct,faster_seeds,slower_seeds,all_rounds_same_sign
+decode_p16_l2048_scrambled,default,paged_decode,22,False,-2.6031479929216728,-2.504783981828651,-2.527738769463439,-2.516261375646045,0,6,True
+moe_balanced,default,moe,17,False,-2.672660951404593,-2.434666491127424,-2.011549867332607,-2.2231081792300156,0,6,True
+moe_t64_balanced,default,moe,17,False,-0.849034870750276,-2.177595411211475,-2.152697960714267,-2.165146685962871,0,6,True
+moe_t64_hot,default,moe,17,False,-0.5590424071109545,-0.45962553918128535,-0.3605940078904357,-0.41010977353586053,0,6,True

@@ -1,0 +1,5 @@
+testing/python/jit/test_tpu_core_codegen.py::test_bm1690e_pcie_core_ops_compile_and_link_without_loading[False-tpukernel] PASSED [ 25%]
+testing/python/jit/test_tpu_core_codegen.py::test_bm1690e_pcie_core_ops_compile_and_link_without_loading[False-rv] PASSED [ 50%]
+testing/python/jit/test_tpu_core_codegen.py::test_bm1690e_pcie_core_ops_compile_and_link_without_loading[True-tpukernel] PASSED [ 75%]
+testing/python/jit/test_tpu_core_codegen.py::test_bm1690e_pcie_core_ops_compile_and_link_without_loading[True-rv] PASSED [100%]
+============================== 4 passed in 7.43s ===============================

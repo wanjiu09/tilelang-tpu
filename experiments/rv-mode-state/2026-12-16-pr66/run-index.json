@@ -1,0 +1,33 @@
+{
+  "benchmark_commit": "4e4589ed7cde796e39703ff3e2ad51ac92cfb189",
+  "device": "BM1690E",
+  "backend": "rv",
+  "cores": 1,
+  "seeds": [
+    73,
+    2026
+  ],
+  "warmups": 5,
+  "timed_repeats": 15,
+  "tick_hz": 50000000,
+  "source_folder": "rv-pr66-mode-20261216",
+  "optimization_commit": "05389d024123c36274827c652f23b66458468b3d",
+  "mode_masks": {
+    "baseline": 0,
+    "optimized": 3
+  },
+  "block_cases": [
+    165,
+    12,
+    12,
+    4,
+    4
+  ],
+  "cmodel_tasks": 660,
+  "pcie_tasks": 788,
+  "timed_samples": 11820,
+  "timing": "device_us = elapsed_ticks / 50. Warmup launches are excluded. The validation table records each output check separately.",
+  "code_provenance": "The benchmark used the compiler patch from optimization_commit applied to benchmark_commit.",
+  "compiler_patch_id_stable": "0f7cd6bb7f430eb620b502fae052bec54add7998",
+  "option": "tl.tpu_rv_mode_state"
+}

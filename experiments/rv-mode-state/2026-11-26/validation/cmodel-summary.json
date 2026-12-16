@@ -1,0 +1,203 @@
+{
+  "validated_sha256": {
+    "src/target/codegen_rv.cc": "c951a699bacbfe509d0d7ce9dbe3151ae0e84bc9abd1cadbe9ad9c0813679319",
+    "src/target/codegen_tpu.cc": "bc1a91828ddabdaa10c2467fe41ff5189563b3fad374c89129fa5d509fa970fa",
+    "src/target/codegen_tpu.h": "918f65d310573461f7be04f1042bde27e67cb40d9bde7b0348d2a896dc09853d",
+    "testing/python/jit/test_tpu_rv_mode_state.py": "cde5f95c2958f3efdb0a63f96e513f87273b83ba5b0ac11ace2b786d45200f1a"
+  },
+  "target": "BM1690E/RV/CModel",
+  "sdk": "PPL 1.7.122",
+  "targeted_tests": "9 passed, 1750 warnings in 1.82s",
+  "broad_regression": "4 failed, 227 passed, 70462 warnings in 7.70s",
+  "pcie_vm_link_tests_failed": [
+    "FAILED testing/python/jit/test_tpu_core_codegen.py::test_bm1690e_pcie_core_ops_compile_and_link_without_loading[False-tpukernel]",
+    "FAILED testing/python/jit/test_tpu_core_codegen.py::test_bm1690e_pcie_core_ops_compile_and_link_without_loading[False-rv]",
+    "FAILED testing/python/jit/test_tpu_core_codegen.py::test_bm1690e_pcie_core_ops_compile_and_link_without_loading[True-tpukernel]",
+    "FAILED testing/python/jit/test_tpu_core_codegen.py::test_bm1690e_pcie_core_ops_compile_and_link_without_loading[True-rv]"
+  ],
+  "vm_pcie_reason": "The CModel environment lacked the board runtime required by four PCIe compile and link tests.",
+  "cmodel_workers": 20,
+  "isolated_worker_exit_status": [
+    "w8a16_mlp-3 0",
+    "moe_experts-3 0",
+    "convert-mul-add-3 0",
+    "conditional-loop-3 0",
+    "w8a16_mlp-0 0",
+    "moe_experts-0 0",
+    "convert-mul-add-0 0",
+    "conditional-loop-0 0",
+    "w8a16_mlp-1 0",
+    "moe_experts-1 0",
+    "convert-mul-add-1 0",
+    "conditional-loop-1 0",
+    "w8a16_mlp-2 0",
+    "moe_experts-2 0",
+    "convert-mul-add-2 0",
+    "conditional-loop-2 0",
+    "dq2-case-0 0",
+    "dq2-case-31 0"
+  ],
+  "real_kernels": {
+    "w8a16_mlp": [
+      {
+        "case": "w8a16_mlp",
+        "mask": 0,
+        "actual_sha256": "192171d7fde0780942dba0535f64b29fc348d8825840d7a198ae0151009ac145",
+        "metrics": {
+          "passed": true,
+          "finite": true,
+          "atol": 0.01,
+          "rtol": 0.01,
+          "max_abs_error": 0.015625,
+          "mean_abs_error": 9.172552381642163e-06,
+          "mismatched_elements": 0,
+          "element_count": 8192
+        }
+      },
+      {
+        "case": "w8a16_mlp",
+        "mask": 1,
+        "actual_sha256": "192171d7fde0780942dba0535f64b29fc348d8825840d7a198ae0151009ac145",
+        "metrics": {
+          "passed": true,
+          "finite": true,
+          "atol": 0.01,
+          "rtol": 0.01,
+          "max_abs_error": 0.015625,
+          "mean_abs_error": 9.172552381642163e-06,
+          "mismatched_elements": 0,
+          "element_count": 8192
+        }
+      },
+      {
+        "case": "w8a16_mlp",
+        "mask": 2,
+        "actual_sha256": "192171d7fde0780942dba0535f64b29fc348d8825840d7a198ae0151009ac145",
+        "metrics": {
+          "passed": true,
+          "finite": true,
+          "atol": 0.01,
+          "rtol": 0.01,
+          "max_abs_error": 0.015625,
+          "mean_abs_error": 9.172552381642163e-06,
+          "mismatched_elements": 0,
+          "element_count": 8192
+        }
+      },
+      {
+        "case": "w8a16_mlp",
+        "mask": 3,
+        "actual_sha256": "192171d7fde0780942dba0535f64b29fc348d8825840d7a198ae0151009ac145",
+        "metrics": {
+          "passed": true,
+          "finite": true,
+          "atol": 0.01,
+          "rtol": 0.01,
+          "max_abs_error": 0.015625,
+          "mean_abs_error": 9.172552381642163e-06,
+          "mismatched_elements": 0,
+          "element_count": 8192
+        }
+      }
+    ],
+    "moe_experts": [
+      {
+        "case": "moe_experts",
+        "mask": 0,
+        "actual_sha256": "0d95516d0160be1d5070e11344adae957618acc6a7c75aca6311ca8bf80e61ac",
+        "metrics": {
+          "passed": true,
+          "finite": true,
+          "atol": 0.01,
+          "rtol": 0.01,
+          "max_abs_error": 0.0,
+          "mean_abs_error": 0.0,
+          "mismatched_elements": 0,
+          "element_count": 1024
+        }
+      },
+      {
+        "case": "moe_experts",
+        "mask": 1,
+        "actual_sha256": "0d95516d0160be1d5070e11344adae957618acc6a7c75aca6311ca8bf80e61ac",
+        "metrics": {
+          "passed": true,
+          "finite": true,
+          "atol": 0.01,
+          "rtol": 0.01,
+          "max_abs_error": 0.0,
+          "mean_abs_error": 0.0,
+          "mismatched_elements": 0,
+          "element_count": 1024
+        }
+      },
+      {
+        "case": "moe_experts",
+        "mask": 2,
+        "actual_sha256": "0d95516d0160be1d5070e11344adae957618acc6a7c75aca6311ca8bf80e61ac",
+        "metrics": {
+          "passed": true,
+          "finite": true,
+          "atol": 0.01,
+          "rtol": 0.01,
+          "max_abs_error": 0.0,
+          "mean_abs_error": 0.0,
+          "mismatched_elements": 0,
+          "element_count": 1024
+        }
+      },
+      {
+        "case": "moe_experts",
+        "mask": 3,
+        "actual_sha256": "0d95516d0160be1d5070e11344adae957618acc6a7c75aca6311ca8bf80e61ac",
+        "metrics": {
+          "passed": true,
+          "finite": true,
+          "atol": 0.01,
+          "rtol": 0.01,
+          "max_abs_error": 0.0,
+          "mean_abs_error": 0.0,
+          "mismatched_elements": 0,
+          "element_count": 1024
+        }
+      }
+    ]
+  },
+  "dq2_byte_for_byte": [
+    {
+      "case": 31,
+      "mask": 0,
+      "digest": "5dbe6e6560b87fb08fc80d09715443e1a26eafb7b52299e09d5bbc4cc47ba874",
+      "result": {
+        "status": "passed",
+        "case": 31,
+        "packing": "uint16",
+        "dtype": "bfloat16",
+        "rows": 3,
+        "width": 32,
+        "group": 4,
+        "element_count": 96,
+        "max_abs_error": 0
+      }
+    },
+    {
+      "case": 31,
+      "mask": 3,
+      "digest": "5dbe6e6560b87fb08fc80d09715443e1a26eafb7b52299e09d5bbc4cc47ba874",
+      "result": {
+        "status": "passed",
+        "case": 31,
+        "packing": "uint16",
+        "dtype": "bfloat16",
+        "rows": 3,
+        "width": 32,
+        "group": 4,
+        "element_count": 96,
+        "max_abs_error": 0
+      }
+    }
+  ],
+  "base_commit": "122bc59aa0785a2bc1067c071984bc185b1c7b79",
+  "validated_commit": "05389d024123c36274827c652f23b66458468b3d",
+  "validation_provenance": "The isolated VM built a detached base checkout plus the changed files. SHA-256 of all three changed compiler sources and the new test file matches the committed local tree."
+}

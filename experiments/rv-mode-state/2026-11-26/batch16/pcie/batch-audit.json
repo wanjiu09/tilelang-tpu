@@ -1,0 +1,161 @@
+{
+  "validated_compiler_commit": "05389d024123c36274827c652f23b66458468b3d",
+  "timed_sessions": 160,
+  "smoke_sessions": 20,
+  "timed_batches": 3840,
+  "timed_launches": 61440,
+  "cases": {
+    "rope": {
+      "device_sources_sha256": {
+        "0": "93026e6a2cbcc0914cd002a11264108fd722afb2aed674f99b0af2b47b475ace",
+        "3": "20ba9928ecf33bcd2be1813a3784f5074285b72e64a6e30113051b2b72b78bf4"
+      },
+      "device_elves_sha256": {
+        "0": "69399383c54bc849d24caf1ebefb29155aeb23e15cc6cb1745e7e3b3c647337f",
+        "3": "35a206dd4dabdb4ad280f032e2fe03a77d33bb5c049a5881d452dbc0fe336a7a"
+      },
+      "runner_sha256": "50da923b0bbdcfe81ae707fa3ca94d24ad59f86718af6e8841dd8822d2333bf3",
+      "baseline_first_last": [
+        4,
+        4
+      ]
+    },
+    "mla-decode": {
+      "device_sources_sha256": {
+        "0": "e530c28f073694611d9d1c9ef8f57ce7b9acf0b2486d94099c4ce3a349e81cfc",
+        "3": "0c6f77137d6611a37f36a9ceba4ae08ef22191f606c21b4c6b4903be05d928a9"
+      },
+      "device_elves_sha256": {
+        "0": "1c3eee9aec0a380e1c33b1bd7251dab3842abb71b4133f63d1fa316ed0c9e43c",
+        "3": "fb7f3235b5d00ca1bb196f23d6657f728359622229cbd5764710f0be5d9f25bf"
+      },
+      "runner_sha256": "52f072c11d0fec8d6919d8c6b44edd3eb9a67530e7a07d6ad106c515536082c1",
+      "baseline_first_last": [
+        4,
+        4
+      ]
+    },
+    "rmsnorm-splitk": {
+      "device_sources_sha256": {
+        "0": "97d22f966fc518574ed8db4eb65d973a2c79ab0c92688c2eb40b7e0a3ae7bf27",
+        "3": "b0347dcce9f1e63179c25be59e26cc0431e807a68f6a67ca6324e792d0723350"
+      },
+      "device_elves_sha256": {
+        "0": "0f28409d450fe6ca20e142c98cd0d2a60cd361e7d69524750a23a09af37f2b8b",
+        "3": "182145d4417bb37db492c49df28cedaa08be1c8f8248aa2a76efbcf9db44f254"
+      },
+      "runner_sha256": "3d95bf3ccdf381ae845f15c55e2ae9e82e24fdb93090be2a0ad4a181ca296e3b",
+      "baseline_first_last": [
+        4,
+        4
+      ]
+    },
+    "flashattn": {
+      "device_sources_sha256": {
+        "0": "a77b7aab20b1c8e0317402a233f31f7704d25ae721119c0d7444e9ee3e04c4b4",
+        "3": "37edec3da6fe9e83f928bfae56f0efbfa162c4ddb79ba22b7c12f813697e7d2f"
+      },
+      "device_elves_sha256": {
+        "0": "8b155243bc0c6c77383a82ea492d47d8fac4df894e2d60a17099c7e7e87fd772",
+        "3": "ec3197829c274577cdeed2812e979212b11feff640b3164799654ee6d17de915"
+      },
+      "runner_sha256": "7484965025207c959e58ee78a1fd9dd521da816b8a49bc2c16992997c35925c8",
+      "baseline_first_last": [
+        4,
+        4
+      ]
+    },
+    "llama-mlp": {
+      "device_sources_sha256": {
+        "0": "61d4c0f239816a25f5c4dfb4cec2352933dfc6cd68b99a0dd79af5ba012a6b56",
+        "3": "440b3a8ca0ca064969ecb1b964314ade9931741485864b15865abd0c988d87de"
+      },
+      "device_elves_sha256": {
+        "0": "b0748307bb1e0ba06714f4d44dd8216d6cc200f931199ad3ba192de8c27ab6bb",
+        "3": "8b5079c087a5314d0a0431f2728c7ed55fbbefc49050e8c4eddc71567829a34c"
+      },
+      "runner_sha256": "7484965025207c959e58ee78a1fd9dd521da816b8a49bc2c16992997c35925c8",
+      "baseline_first_last": [
+        4,
+        4
+      ]
+    },
+    "w8a16-dq": {
+      "device_sources_sha256": {
+        "0": "4bc3ebf098db51c281bd4522615eec1374b3aef1f71e79379f0cf858279a97bb",
+        "3": "93e58648077217e9769f0515cb5a3395d8ed1383b2d702502a5e4de9c5e5d9f4"
+      },
+      "device_elves_sha256": {
+        "0": "f9644b228b1ed91c3ced8f76582bf53898cd17962550cad6657fb00f466b47ae",
+        "3": "1bee92075ce0c258aee473a7864635e6a7d9afd690c25494e756634915708958"
+      },
+      "runner_sha256": "50da923b0bbdcfe81ae707fa3ca94d24ad59f86718af6e8841dd8822d2333bf3",
+      "baseline_first_last": [
+        4,
+        4
+      ]
+    },
+    "swiglu": {
+      "device_sources_sha256": {
+        "0": "bdbd8ada800aeb7223844d0a6312ae013d808b5e6bcf7be278f59ef0ae9282a6",
+        "3": "190d7e5f8193fc5bdd0238162a20ce26a3b8c3c5c4f4cd4e32ae7d1fe975363f"
+      },
+      "device_elves_sha256": {
+        "0": "3fbdc78b5cc9249f360dad1fab03bb859b99e47fb05cfa6766a59c15281a5e6b",
+        "3": "0d09c81655a8b185c9cdc1c346ea226fcfa103314d42f8873569e9715dbc1b33"
+      },
+      "runner_sha256": "3d95bf3ccdf381ae845f15c55e2ae9e82e24fdb93090be2a0ad4a181ca296e3b",
+      "baseline_first_last": [
+        4,
+        4
+      ]
+    },
+    "rmsnorm": {
+      "device_sources_sha256": {
+        "0": "438c7ff74e940af933e976a52103a83c365dc5adc43fb37e5b6ac428d827cb0e",
+        "3": "34febefcc0c15a737b12081ba612f2394594b26375433fdc9ca1669ef51987d7"
+      },
+      "device_elves_sha256": {
+        "0": "1aad5627d9b18f98393c12a2618b3326250478d8ba1420034727071c56bfb236",
+        "3": "9b740cde0c194c195cfd38fcc42ba885c789090e079dba83da0c330010d09439"
+      },
+      "runner_sha256": "3d95bf3ccdf381ae845f15c55e2ae9e82e24fdb93090be2a0ad4a181ca296e3b",
+      "baseline_first_last": [
+        4,
+        4
+      ]
+    },
+    "paged-attention": {
+      "device_sources_sha256": {
+        "0": "8907ab2b8fc3465e2afd8976fe29ae3c6c8dd4a23b5540e603ca657679fa4ca2",
+        "3": "b4c0bb8f6665952d5a679f9c84cf951682ed6ed4783f802ee57addf6f9026fc9"
+      },
+      "device_elves_sha256": {
+        "0": "121fc7d00bbfa643eb2ad70e4f8c1a16bdcdfcd346084a13225e22bfbcd1be26",
+        "3": "f53bd1474f4472a3dfff1dcc99e36b2ed6f23228373f9415c1487dc0504c95de"
+      },
+      "runner_sha256": "a5833cb890b53d96548f434e5db86c3259b6e54b20f875a370084e04b64c81f5",
+      "baseline_first_last": [
+        4,
+        4
+      ]
+    },
+    "act_quant": {
+      "device_sources_sha256": {
+        "0": "a12b01ad41203a7c054a5195947bfa513b7450861bf02dd6c13e3710bc1187a3",
+        "3": "ad958d28ff3b2f70db7896f87a66b497d85fbae08375315b584eef3a88dad99c"
+      },
+      "device_elves_sha256": {
+        "0": "6cf6000a10b9a3c155049471800a0e53b1f9511f9957133f60ee0284cae28e34",
+        "3": "280c6b6c579dc753552c96ac3d7892d6b45d5877cc720280000d3aba3d5e7e53"
+      },
+      "runner_sha256": "3d95bf3ccdf381ae845f15c55e2ae9e82e24fdb93090be2a0ad4a181ca296e3b",
+      "baseline_first_last": [
+        4,
+        4
+      ]
+    }
+  },
+  "duration_unit": "host elapsed microseconds per launch",
+  "interval_method": "pointwise percentile bootstrap of eight complete paired blocks; 30000 draws"
+}

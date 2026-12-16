@@ -1,0 +1,100 @@
+{
+  "target": "BM1690E RV CModel",
+  "ppl": "1.7.122-g05ebfb36",
+  "masks": {
+    "baseline": 0,
+    "optimized": 3
+  },
+  "n_cases": 10,
+  "n_modules": 20,
+  "executable_launches_per_module": {
+    "independent_reference": 1,
+    "consecutive_batch": 16
+  },
+  "stream_synchronizations_per_batch": 1,
+  "physical_devices_visible": false,
+  "writable_buffers_per_version": 17,
+  "read_only_buffers_per_version": 36,
+  "workloads": {
+    "rope": {
+      "baseline": "pass",
+      "optimized": "pass",
+      "compared_writable_buffers": 1,
+      "compared_readonly_buffers": 3,
+      "single_equals_batch16_bitwise": true,
+      "baseline_equals_optimized_bitwise": true
+    },
+    "rmsnorm": {
+      "baseline": "pass",
+      "optimized": "pass",
+      "compared_writable_buffers": 1,
+      "compared_readonly_buffers": 2,
+      "single_equals_batch16_bitwise": true,
+      "baseline_equals_optimized_bitwise": true
+    },
+    "rmsnorm-splitk": {
+      "baseline": "pass",
+      "optimized": "pass",
+      "compared_writable_buffers": 1,
+      "compared_readonly_buffers": 2,
+      "single_equals_batch16_bitwise": true,
+      "baseline_equals_optimized_bitwise": true
+    },
+    "swiglu": {
+      "baseline": "pass",
+      "optimized": "pass",
+      "compared_writable_buffers": 1,
+      "compared_readonly_buffers": 2,
+      "single_equals_batch16_bitwise": true,
+      "baseline_equals_optimized_bitwise": true
+    },
+    "flashattn": {
+      "baseline": "pass",
+      "optimized": "pass",
+      "compared_writable_buffers": 1,
+      "compared_readonly_buffers": 4,
+      "single_equals_batch16_bitwise": true,
+      "baseline_equals_optimized_bitwise": true
+    },
+    "llama-mlp": {
+      "baseline": "pass",
+      "optimized": "pass",
+      "compared_writable_buffers": 1,
+      "compared_readonly_buffers": 4,
+      "single_equals_batch16_bitwise": true,
+      "baseline_equals_optimized_bitwise": true
+    },
+    "paged-attention": {
+      "baseline": "pass",
+      "optimized": "pass",
+      "compared_writable_buffers": 3,
+      "compared_readonly_buffers": 5,
+      "single_equals_batch16_bitwise": true,
+      "baseline_equals_optimized_bitwise": true
+    },
+    "w8a16-dq": {
+      "baseline": "pass",
+      "optimized": "pass",
+      "compared_writable_buffers": 1,
+      "compared_readonly_buffers": 3,
+      "single_equals_batch16_bitwise": true,
+      "baseline_equals_optimized_bitwise": true
+    },
+    "mla-decode": {
+      "baseline": "pass",
+      "optimized": "pass",
+      "compared_writable_buffers": 5,
+      "compared_readonly_buffers": 10,
+      "single_equals_batch16_bitwise": true,
+      "baseline_equals_optimized_bitwise": true
+    },
+    "act_quant": {
+      "baseline": "pass",
+      "optimized": "pass",
+      "compared_writable_buffers": 2,
+      "compared_readonly_buffers": 1,
+      "single_equals_batch16_bitwise": true,
+      "baseline_equals_optimized_bitwise": true
+    }
+  }
+}

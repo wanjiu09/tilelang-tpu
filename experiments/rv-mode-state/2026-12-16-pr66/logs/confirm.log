@@ -1,0 +1,25 @@
+Repeat three declines, three gains, two control extremes and four fixed workloads.
+('prefill_noncausal', 'default') -5.6860321384425205
+('mla_long', 'default') -4.857268136321036
+('mla_ragged', 'default') -4.3098975846895815
+('decode_p16_l512_scrambled', 'default') 2.55773672055426
+('decode_short', 'default') 5.688806888068887
+('decode_p16_l127_scrambled', 'default') 5.716895672363265
+('gemm_trace_m32_n4096_k4096', 'default') -0.6739693039038652
+('conv_residual', 'default') 0.6226071214511908
+('moe_t16_balanced', 'default') 1.3462257806307276
+('moe_t16_hot', 'default') 1.044727200365203
+('add_rmsnorm_trace_m1_d7168', 'default') 0.1064395955295172
+('add_rmsnorm_trace_m539_d7168', 'default') -0.12355942476625081
+gemm_trace_m32_n4096_k4096 -0.674 0.434 0.333
+prefill_noncausal -5.686 -7.911 -5.996
+decode_short 5.689 5.271 5.834
+decode_p16_l127_scrambled 5.717 4.659 3.957
+decode_p16_l512_scrambled 2.558 2.813 2.238
+moe_t16_balanced 1.346 0.14 0.121
+moe_t16_hot 1.045 0.146 0.175
+conv_residual 0.623 0.613 -0.459
+mla_ragged -4.31 -2.029 -1.268
+mla_long -4.857 -2.808 2.178
+add_rmsnorm_trace_m1_d7168 0.106 -0.133 0.292
+add_rmsnorm_trace_m539_d7168 -0.124 0.163 0.078

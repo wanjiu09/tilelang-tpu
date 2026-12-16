@@ -1,0 +1,6 @@
+[
+  ["decode_p16_l2048_scrambled", "default"],
+  ["moe_t64_balanced", "default"],
+  ["moe_t64_hot", "default"],
+  ["moe_balanced", "default"]
+]

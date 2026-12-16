@@ -1,0 +1,99 @@
+[conditional-loop-0.log]
+conditional-loop mask=0 matched the reference byte for byte
+kernel_launch success
+Single kernel execution time: 0.735 ms (735 us)
+
+[conditional-loop-1.log]
+conditional-loop mask=1 matched the reference byte for byte
+kernel_launch success
+Single kernel execution time: 6.358 ms (6358 us)
+
+[conditional-loop-2.log]
+conditional-loop mask=2 matched the reference byte for byte
+kernel_launch success
+Single kernel execution time: 4.246 ms (4246 us)
+
+[conditional-loop-3.log]
+conditional-loop mask=3 matched the reference byte for byte
+kernel_launch success
+Single kernel execution time: 0.958 ms (958 us)
+
+[convert-mul-add-0.log]
+convert-mul-add mask=0 matched the reference byte for byte
+kernel_launch success
+Single kernel execution time: 1.077 ms (1077 us)
+
+[convert-mul-add-1.log]
+convert-mul-add mask=1 matched the reference byte for byte
+kernel_launch success
+Single kernel execution time: 45.362 ms (45362 us)
+
+[convert-mul-add-2.log]
+convert-mul-add mask=2 matched the reference byte for byte
+kernel_launch success
+Single kernel execution time: 47.168 ms (47168 us)
+
+[convert-mul-add-3.log]
+convert-mul-add mask=3 matched the reference byte for byte
+kernel_launch success
+Single kernel execution time: 4.586 ms (4586 us)
+
+[dq2-case-0.log]
+{"status": "passed", "case": 0, "packing": "uint8", "dtype": "float16", "rows": 1, "width": 512, "group": 256, "element_count": 512, "max_abs_error": 0}
+kernel_launch success
+Single kernel execution time: 70.61 ms (70610 us)
+
+[dq2-case-31.log]
+{"status": "passed", "case": 31, "packing": "uint16", "dtype": "bfloat16", "rows": 3, "width": 32, "group": 4, "element_count": 96, "max_abs_error": 0}
+kernel_launch success
+Single kernel execution time: 42.336 ms (42336 us)
+
+[dq31-mask0.log]
+{"case": 31, "mask": 0, "digest": "5dbe6e6560b87fb08fc80d09715443e1a26eafb7b52299e09d5bbc4cc47ba874", "result": {"status": "passed", "case": 31, "packing": "uint16", "dtype": "bfloat16", "rows": 3, "width": 32, "group": 4, "element_count": 96, "max_abs_error": 0}}
+kernel_launch success
+Single kernel execution time: 9.666 ms (9666 us)
+
+[dq31-mask3.log]
+{"case": 31, "mask": 3, "digest": "5dbe6e6560b87fb08fc80d09715443e1a26eafb7b52299e09d5bbc4cc47ba874", "result": {"status": "passed", "case": 31, "packing": "uint16", "dtype": "bfloat16", "rows": 3, "width": 32, "group": 4, "element_count": 96, "max_abs_error": 0}}
+kernel_launch success
+Single kernel execution time: 8.409 ms (8409 us)
+
+[moe_experts-0.log]
+{"case": "moe_experts", "mask": 0, "actual_sha256": "0d95516d0160be1d5070e11344adae957618acc6a7c75aca6311ca8bf80e61ac", "metrics": {"passed": true, "finite": true, "atol": 0.01, "rtol": 0.01, "max_abs_error": 0.0, "mean_abs_error": 0.0, "mismatched_elements": 0, "element_count": 1024}}
+kernel_launch success
+Single kernel execution time: 51.297 ms (51297 us)
+
+[moe_experts-1.log]
+{"case": "moe_experts", "mask": 1, "actual_sha256": "0d95516d0160be1d5070e11344adae957618acc6a7c75aca6311ca8bf80e61ac", "metrics": {"passed": true, "finite": true, "atol": 0.01, "rtol": 0.01, "max_abs_error": 0.0, "mean_abs_error": 0.0, "mismatched_elements": 0, "element_count": 1024}}
+kernel_launch success
+Single kernel execution time: 10.08 ms (10080 us)
+
+[moe_experts-2.log]
+{"case": "moe_experts", "mask": 2, "actual_sha256": "0d95516d0160be1d5070e11344adae957618acc6a7c75aca6311ca8bf80e61ac", "metrics": {"passed": true, "finite": true, "atol": 0.01, "rtol": 0.01, "max_abs_error": 0.0, "mean_abs_error": 0.0, "mismatched_elements": 0, "element_count": 1024}}
+kernel_launch success
+Single kernel execution time: 50.951 ms (50951 us)
+
+[moe_experts-3.log]
+{"case": "moe_experts", "mask": 3, "actual_sha256": "0d95516d0160be1d5070e11344adae957618acc6a7c75aca6311ca8bf80e61ac", "metrics": {"passed": true, "finite": true, "atol": 0.01, "rtol": 0.01, "max_abs_error": 0.0, "mean_abs_error": 0.0, "mismatched_elements": 0, "element_count": 1024}}
+kernel_launch success
+Single kernel execution time: 9.841 ms (9841 us)
+
+[w8a16_mlp-0.log]
+{"case": "w8a16_mlp", "mask": 0, "actual_sha256": "192171d7fde0780942dba0535f64b29fc348d8825840d7a198ae0151009ac145", "metrics": {"passed": true, "finite": true, "atol": 0.01, "rtol": 0.01, "max_abs_error": 0.015625, "mean_abs_error": 9.172552381642163e-06, "mismatched_elements": 0, "element_count": 8192}}
+kernel_launch success
+Single kernel execution time: 226.635 ms (226635 us)
+
+[w8a16_mlp-1.log]
+{"case": "w8a16_mlp", "mask": 1, "actual_sha256": "192171d7fde0780942dba0535f64b29fc348d8825840d7a198ae0151009ac145", "metrics": {"passed": true, "finite": true, "atol": 0.01, "rtol": 0.01, "max_abs_error": 0.015625, "mean_abs_error": 9.172552381642163e-06, "mismatched_elements": 0, "element_count": 8192}}
+kernel_launch success
+Single kernel execution time: 233.689 ms (233689 us)
+
+[w8a16_mlp-2.log]
+{"case": "w8a16_mlp", "mask": 2, "actual_sha256": "192171d7fde0780942dba0535f64b29fc348d8825840d7a198ae0151009ac145", "metrics": {"passed": true, "finite": true, "atol": 0.01, "rtol": 0.01, "max_abs_error": 0.015625, "mean_abs_error": 9.172552381642163e-06, "mismatched_elements": 0, "element_count": 8192}}
+kernel_launch success
+Single kernel execution time: 268.59 ms (268590 us)
+
+[w8a16_mlp-3.log]
+{"case": "w8a16_mlp", "mask": 3, "actual_sha256": "192171d7fde0780942dba0535f64b29fc348d8825840d7a198ae0151009ac145", "metrics": {"passed": true, "finite": true, "atol": 0.01, "rtol": 0.01, "max_abs_error": 0.015625, "mean_abs_error": 9.172552381642163e-06, "mismatched_elements": 0, "element_count": 8192}}
+kernel_launch success
+Single kernel execution time: 251.902 ms (251902 us)

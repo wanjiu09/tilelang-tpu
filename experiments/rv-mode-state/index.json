@@ -1,0 +1,51 @@
+{
+  "experiment": "rounding and saturation state reuse",
+  "device": "BM1690E",
+  "backend": "rv",
+  "code_commit": "05389d024123c36274827c652f23b66458468b3d",
+  "base_commit": "122bc59aa0785a2bc1067c071984bc185b1c7b79",
+  "pcie_timing_samples": 23436,
+  "runs": {
+    "2026-11-26": {
+      "pcie_timing_samples": 11616,
+      "sources": {
+        "validation": {
+          "directory": "rv-mode-state-validation-20261126",
+          "coverage": "Builds, pytest outcomes, configuration counts and 20 CModel worker excerpts"
+        },
+        "coverage": {
+          "directory": "rv-mode-coverage-20261126",
+          "coverage": "Generated configuration counts for primitives, loops and examples"
+        },
+        "pcie": {
+          "directory": "rv-mode-state-pcie-20261126",
+          "coverage": "W8A16 MLP and MoE experts, single launches and batches of 16, all four masks"
+        },
+        "batch16/cmodel": {
+          "directory": "rv-mode-coverage-cmodel-batch16-20261126",
+          "coverage": "Ten workloads with masks 0 and 3"
+        },
+        "batch16/pcie": {
+          "directory": "rv-mode-coverage-pcie-batch16-20261126",
+          "coverage": "Eight paired blocks per workload on the board"
+        },
+        "act-quant": {
+          "directory": "rv-actquant-regression-20261126",
+          "coverage": "Three-way and four-way layout controls, 12 and 16 blocks respectively"
+        }
+      },
+      "notes": [
+        "These runs predate the PR #66 benchmark. The validated compiler revision is 05389d024123c36274827c652f23b66458468b3d. Mask 0 disables both optimizations, 1 removes redundant rounding configuration, 2 removes redundant saturation configuration and 3 enables both.",
+        "The CModel environment passed 9 targeted tests and 227 broader tests. Four PCIe compile and link tests failed there because the board runtime was missing. All four passed separately in an environment with that runtime. See validation/pcie-link. CModel times are for diagnostics only.",
+        "The sample CSVs preserve host elapsed microseconds from saved measurements, excluding smoke block 0. Each timing covers the full batch. Divide by batch size for per-launch time. Positive reductions in the two performance summaries mean faster execution. Positive changes in act-quant/diagnosis.json mean slower execution. The controls are separate runs.",
+        "The per-launch values in paired-blocks.csv are normalized by batch size. The elapsed_batch_us and elapsed_batch16_us sample columns retain the full batch duration."
+      ]
+    },
+    "2026-12-16-pr66": {
+      "pcie_timing_samples": 11820,
+      "benchmark": "PR #66",
+      "index": "2026-12-16-pr66/run-index.json",
+      "coverage": "Block 0 covers 165 case and schedule combinations. Blocks 1 through 4 are subset reruns. See comparison-0/summary.json for the full benchmark."
+    }
+  }
+}

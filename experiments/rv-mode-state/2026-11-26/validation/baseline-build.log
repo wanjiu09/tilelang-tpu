@@ -1,0 +1,6 @@
+[ 98%] Built target tilelang_objs
+[100%] Linking CXX shared library libtilelang_module.so
+[100%] Built target tilelang_module
+[ 98%] Built target tilelang_objs
+[100%] Linking CXX shared library libtilelang.so
+[100%] Built target tilelang

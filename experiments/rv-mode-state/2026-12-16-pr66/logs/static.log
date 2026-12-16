@@ -1,0 +1,16 @@
+add_rmsnorm rows 12 hits 12 range 26 26
+conv2d rows 9 hits 0 range 0 0
+csa_decode rows 9 hits 9 range 7 11
+ffn rows 7 hits 7 range 7 28
+gdn rows 12 hits 12 range 10 15
+gemm rows 24 hits 0 range 0 0
+gqa_prefill rows 13 hits 13 range 1 10
+mhc rows 6 hits 6 range 18 18
+mla_decode rows 8 hits 8 range 22 22
+moe rows 8 hits 8 range 17 17
+msa_prefill rows 7 hits 7 range 1 1
+paged_decode rows 14 hits 14 range 22 30
+rmsnorm rows 16 hits 16 range 4 14
+row_gather rows 12 hits 0 range 0 0
+w4a16 rows 8 hits 0 range 0 0
+165 hits 112 removed 1022 600

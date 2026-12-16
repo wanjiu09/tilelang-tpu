@@ -1,0 +1,54 @@
+{
+  "same_module": {
+    "count": 53,
+    "median_absolute_change_pct": 0.06902740387932926,
+    "p95_absolute_change_pct_nearest_rank": 0.6226071214511908,
+    "max_absolute_change_pct": 0.6739693039038652,
+    "both_seeds_faster": 10,
+    "both_seeds_slower": 16,
+    "at_least_1pct_faster": 0,
+    "at_least_1pct_slower": 0
+  },
+  "changed_module": {
+    "count": 112,
+    "median_absolute_change_pct": 0.36044909077794784,
+    "p95_absolute_change_pct_nearest_rank": 2.6969302056182975,
+    "max_absolute_change_pct": 5.716895672363265,
+    "both_seeds_faster": 35,
+    "both_seeds_slower": 46,
+    "at_least_1pct_faster": 16,
+    "at_least_1pct_slower": 15
+  },
+  "family_equal_weight_time_reduction_pct": -0.08770518864558152,
+  "health": {
+    "chip_temp": {
+      "44C": 274,
+      "43C": 218,
+      "45C": 187,
+      "46C": 779,
+      "47C": 118
+    },
+    "tpu_clk": {
+      "1000M": 1576
+    },
+    "ap_clk": {
+      "2000M": 1576
+    },
+    "status": {
+      "Active": 1576
+    },
+    "pcie_link_width": {
+      "x8": 1576
+    },
+    "pcie_link_speed": {
+      "gen5": 1576
+    }
+  },
+  "samples_by_block": {
+    "0": 9900,
+    "1": 720,
+    "2": 720,
+    "3": 240,
+    "4": 240
+  }
+}

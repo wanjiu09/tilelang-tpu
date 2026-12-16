@@ -1,0 +1,99 @@
+[
+  {
+    "case": "act_quant.float16",
+    "args": 3,
+    "checked_outputs": [
+      1,
+      2
+    ],
+    "host_reference_readback": true,
+    "invalid_output_rejected": true
+  },
+  {
+    "case": "flashattn.float16",
+    "args": 5,
+    "checked_outputs": [
+      4
+    ],
+    "host_reference_readback": true,
+    "invalid_output_rejected": true
+  },
+  {
+    "case": "llama-mlp.float16",
+    "args": 5,
+    "checked_outputs": [
+      4
+    ],
+    "host_reference_readback": true,
+    "invalid_output_rejected": true
+  },
+  {
+    "case": "mla-decode.float16",
+    "args": 15,
+    "checked_outputs": [
+      9,
+      10,
+      12,
+      13,
+      14
+    ],
+    "host_reference_readback": true,
+    "invalid_output_rejected": true
+  },
+  {
+    "case": "paged-attention.float16",
+    "args": 8,
+    "checked_outputs": [
+      5,
+      6,
+      7
+    ],
+    "host_reference_readback": true,
+    "invalid_output_rejected": true
+  },
+  {
+    "case": "rmsnorm-splitk.float16",
+    "args": 3,
+    "checked_outputs": [
+      2
+    ],
+    "host_reference_readback": true,
+    "invalid_output_rejected": true
+  },
+  {
+    "case": "rmsnorm.float16",
+    "args": 3,
+    "checked_outputs": [
+      2
+    ],
+    "host_reference_readback": true,
+    "invalid_output_rejected": true
+  },
+  {
+    "case": "rope.float16",
+    "args": 4,
+    "checked_outputs": [
+      3
+    ],
+    "host_reference_readback": true,
+    "invalid_output_rejected": true
+  },
+  {
+    "case": "swiglu.float16",
+    "args": 3,
+    "checked_outputs": [
+      2
+    ],
+    "host_reference_readback": true,
+    "invalid_output_rejected": true
+  },
+  {
+    "case": "w8a16-dq.float16",
+    "args": 4,
+    "checked_outputs": [
+      3
+    ],
+    "host_reference_readback": true,
+    "invalid_output_rejected": true
+  }
+]
