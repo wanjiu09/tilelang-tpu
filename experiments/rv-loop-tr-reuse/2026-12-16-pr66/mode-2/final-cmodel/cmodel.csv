@@ -1,0 +1,11 @@
+family,case,schedule,board,source_changed,baseline_tr_sites,optimized_tr_sites,baseline_tr_calls,optimized_tr_calls,tr_calls_removed,non_tr_counts_equal
+gemm,gemm_trace_m1_n4096_k4096,default,True,True,13,13,5216,416,4800,True
+gemm,gemm_trace_m1_n4096_k4096,wide_k,True,True,13,13,2656,416,2240,True
+gemm,gemm_trace_m1_n4096_k14336,default,True,True,13,13,18016,416,17600,True
+ffn,ffn_small,default,True,True,60,60,3696,2256,1440,True
+mhc,mhc_batch,default,True,True,76,64,163150,55900,107250,True
+mhc,mhc_decode,default,True,True,76,64,2510,860,1650,True
+gemm,gemm_tail,default,False,True,36,36,5544,594,4950,True
+ffn,ffn_tail,default,False,True,222,222,7698,4698,3000,True
+mhc,mhc_tail,default,False,True,76,64,709577,243122,466455,True
+moe,moe_t16_balanced,default,False,False,168,168,,,,

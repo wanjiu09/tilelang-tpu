@@ -1,0 +1,2 @@
+family,case,schedule,board,source_changed,baseline_tr_sites,optimized_tr_sites,baseline_tr_calls,optimized_tr_calls,tr_calls_removed,non_tr_counts_equal
+gemm,gemm_trace_m1_n4096_k4096,default,True,True,13,13,5216,416,4800,True

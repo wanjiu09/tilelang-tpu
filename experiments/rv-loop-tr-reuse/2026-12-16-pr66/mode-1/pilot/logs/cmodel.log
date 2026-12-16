@@ -1,0 +1,17 @@
+19:09:49 optimized 1 gemm_trace_m1_n4096_k4096 default 73 rv passed
+19:09:50 baseline 1 gemm_trace_m1_n4096_k4096 default 73 rv passed
+19:09:51 baseline 2 gemm_trace_m1_n4096_k4096 default 2026 rv passed
+19:09:51 baseline 3 gemm_trace_m1_n4096_k14336 default 73 rv passed
+19:09:52 optimized 2 gemm_trace_m1_n4096_k4096 default 2026 rv passed
+19:09:56 baseline 4 ffn_small default 73 rv passed
+19:09:57 optimized 3 ffn_small default 73 rv passed
+19:09:57 optimized 4 gemm_trace_m1_n4096_k14336 default 73 rv passed
+19:09:57 baseline 5 gemm_trace_m1_n4096_k14336 default 2026 rv passed
+19:09:58 optimized 5 gemm_trace_m1_n4096_k14336 default 2026 rv passed
+19:10:01 baseline 6 ffn_small default 2026 rv passed
+19:10:02 optimized 6 ffn_small default 2026 rv passed
+19:10:02 baseline 7 gemm_tail default 73 rv passed
+19:10:02 optimized 7 gemm_tail default 73 rv passed
+19:10:03 baseline 8 gemm_tail default 2026 rv passed
+19:10:06 optimized 8 gemm_tail default 2026 rv passed
+CModel gates passed 16

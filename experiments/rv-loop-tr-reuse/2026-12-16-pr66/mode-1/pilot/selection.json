@@ -1,0 +1,23 @@
+{
+  "optimized": 1,
+  "board": [
+    [
+      "gemm_trace_m1_n4096_k4096",
+      "default"
+    ],
+    [
+      "gemm_trace_m1_n4096_k14336",
+      "default"
+    ],
+    [
+      "ffn_small",
+      "default"
+    ]
+  ],
+  "cmodel_extra": [
+    [
+      "gemm_tail",
+      "default"
+    ]
+  ]
+}

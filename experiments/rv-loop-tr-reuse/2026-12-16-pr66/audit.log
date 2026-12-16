@@ -1,0 +1,28 @@
+. 72 runs 6 cases
+gemm_trace_m1_n4096_k4096 default 1121.21 1115.27 0.5298 5 1
+gemm_trace_m1_n4096_k4096 wide_k 770.72 770.6400000000001 0.0104 2 4
+gemm_trace_m1_n4096_k14336 default 3895.85 3900.5299999999997 -0.1201 2 4
+ffn_small default 803.96 808.39 -0.551 1 5
+mhc_batch default 13284.990000000002 13283.33 0.0125 4 2
+mhc_decode default 204.57 204.86 -0.1418 1 5
+slot1 36 runs 3 cases
+gemm_trace_m1_n4096_k4096 default 1138.22 1130.94 0.6396 5 1
+gemm_trace_m1_n4096_k14336 default 3939.49 3946.7200000000003 -0.1835 2 4
+ffn_small default 811.97 810.96 0.1244 3 3
+confirm 24 runs 1 cases
+gemm_trace_m1_n4096_k4096 default 1126.245 1131.77 -0.4906 2 10
+confirm1 24 runs 1 cases
+gemm_trace_m1_n4096_k4096 default 1127.0700000000002 1127.31 -0.0213 5 7
+Previous PR66 baseline source match count (includes repeats) 32
+Total 156 runs 2340 timings
+status Counter({'Active': 312})
+tpu_clk Counter({'1000M': 312})
+chip_temp Counter({'47C': 253, '48C': 57, '46C': 2})
+ap_clk Counter({'2000M': 312})
+CModel . Counter({'passed': 40})
+CModel slot1 Counter({'passed': 16})
+CModel confirm Counter({'passed': 4})
+CModel confirm1 Counter({'passed': 4})
+CModel final Counter({'passed': 40})
+CModel final/slot1 Counter({'passed': 16})
+Verified matched device modules for both follow-ups and byte-identical regenerated kernel sources.

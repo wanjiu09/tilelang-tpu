@@ -1,0 +1,17 @@
+('gemm_trace_m1_n4096_k4096', 'default') source_changed True TR 5216 -> 416 non_TR_counts_equal True
+('gemm_trace_m1_n4096_k4096', 'wide_k') source_changed True TR 2656 -> 416 non_TR_counts_equal True
+('gemm_trace_m1_n4096_k14336', 'default') source_changed True TR 18016 -> 416 non_TR_counts_equal True
+('ffn_small', 'default') source_changed True TR 3696 -> 2256 non_TR_counts_equal True
+('mhc_batch', 'default') source_changed True TR 163150 -> 55900 non_TR_counts_equal True
+('mhc_decode', 'default') source_changed True TR 2510 -> 860 non_TR_counts_equal True
+('gemm_tail', 'default') source_changed True TR 5544 -> 594 non_TR_counts_equal True
+('ffn_tail', 'default') source_changed True TR 7698 -> 4698 non_TR_counts_equal True
+('mhc_tail', 'default') source_changed True TR 709577 -> 243122 non_TR_counts_equal True
+('moe_t16_balanced', 'default') source_changed False TR None -> None non_TR_counts_equal None
+('gemm_trace_m1_n4096_k4096', 'default') us 1121.21 -> 1115.27 drop 0.53 % [0.211, 0.006, 0.716]
+('gemm_trace_m1_n4096_k4096', 'wide_k') us 770.72 -> 770.64 drop 0.01 % [-0.224, 0.599, -0.929]
+('gemm_trace_m1_n4096_k14336', 'default') us 3895.85 -> 3900.53 drop -0.12 % [-0.04, -0.146, -0.095]
+('ffn_small', 'default') us 803.96 -> 808.39 drop -0.551 % [-2.159, 0.224, -0.589]
+('mhc_batch', 'default') us 13284.99 -> 13283.33 drop 0.012 % [-0.01, 0.013, 0.012]
+('mhc_decode', 'default') us 204.57 -> 204.86 drop -0.142 % [-0.063, -0.171, -0.029]
+samples 1080 geomean time reduction (%) -0.042868573732146587

@@ -1,0 +1,5 @@
+family,case,schedule,board,source_changed,baseline_tr_sites,optimized_tr_sites,baseline_tr_calls,optimized_tr_calls,tr_calls_removed,non_tr_counts_equal
+gemm,gemm_trace_m1_n4096_k4096,default,True,True,13,13,5216,3296,1920,True
+gemm,gemm_trace_m1_n4096_k14336,default,True,True,13,13,18016,10976,7040,True
+ffn,ffn_small,default,True,True,60,60,3696,3120,576,True
+gemm,gemm_tail,default,False,True,36,36,5544,3564,1980,True

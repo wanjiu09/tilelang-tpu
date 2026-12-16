@@ -1,0 +1,3 @@
+('gemm_trace_m1_n4096_k4096', 'default') source_changed True TR 5216 -> 416 non_TR_counts_equal True
+('gemm_trace_m1_n4096_k4096', 'default') us 1126.245 -> 1131.77 drop -0.491 % [-0.255, -0.867, -1.039, -0.489, -0.492, 0.472]
+samples 360 geomean time reduction (%) -0.4905682156191693

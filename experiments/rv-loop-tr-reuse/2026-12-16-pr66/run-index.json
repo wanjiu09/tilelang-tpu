@@ -1,0 +1,68 @@
+{
+  "benchmark_commit": "4e4589ed7cde796e39703ff3e2ad51ac92cfb189",
+  "device": "BM1690E",
+  "backend": "rv",
+  "cores": 1,
+  "seeds": [
+    73,
+    2026
+  ],
+  "warmups": 5,
+  "timed_repeats": 15,
+  "tick_hz": 50000000,
+  "source_folder": "rv-pr66-loop-tr-20261216",
+  "optimization_commit": "42d82c2d3a06da6b7f770ba6986321a18d75f512",
+  "runs": {
+    "mode-2/pilot": {
+      "source_subdir": ".",
+      "blocks": 3,
+      "cmodel_tasks": 40,
+      "pcie_tasks": 72,
+      "timed_samples": 1080
+    },
+    "mode-1/pilot": {
+      "source_subdir": "slot1",
+      "blocks": 3,
+      "cmodel_tasks": 16,
+      "pcie_tasks": 36,
+      "timed_samples": 540
+    },
+    "mode-2/gemm-confirmation": {
+      "source_subdir": "confirm",
+      "blocks": 6,
+      "cmodel_tasks": 4,
+      "pcie_tasks": 24,
+      "timed_samples": 360
+    },
+    "mode-1/gemm-confirmation": {
+      "source_subdir": "confirm1",
+      "blocks": 6,
+      "cmodel_tasks": 4,
+      "pcie_tasks": 24,
+      "timed_samples": 360
+    },
+    "mode-2/final-cmodel": {
+      "source_subdir": "final",
+      "blocks": 0,
+      "cmodel_tasks": 40,
+      "pcie_tasks": 0,
+      "timed_samples": 0
+    },
+    "mode-1/final-cmodel": {
+      "source_subdir": "final/slot1",
+      "blocks": 0,
+      "cmodel_tasks": 16,
+      "pcie_tasks": 0,
+      "timed_samples": 0
+    }
+  },
+  "timing": "device_us = elapsed_ticks / 50. Warmup launches are excluded. The validation table records each output check separately.",
+  "option": "tl.tpu_rv_loop_tr",
+  "modes": {
+    "0": "baseline",
+    "1": "preserve unambiguous slots",
+    "2": "allocate tensor registers by view"
+  },
+  "code_provenance": "Board timings preceded the final compiler refactor. The final CModel reruns checked 56 tasks and matched all 168 generated kernel source and header files byte for byte against the timed version.",
+  "regression": "The combined release test process crashed in a DQ2 negative test. The five test files passed in separate processes (145 tests total). Both combined runs with debug line information passed 145 tests each. See final-regression/logs."
+}

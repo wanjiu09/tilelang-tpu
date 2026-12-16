@@ -1,0 +1,3 @@
+.........................................................Fatal Python error: Segmentation fault
+  File "tilelang/engine/lower.py", line 988 in lower
+  File "testing/python/jit/test_tpu_rv_dq2.py", line 100 in test_bm1690_tpukernel_rejects_wide_packing

@@ -1,0 +1,6 @@
+CModel gates passed 4
+19:14:45 optimized 1 gemm_trace_m1_n4096_k4096 default 73 rv passed
+19:14:47 baseline 1 gemm_trace_m1_n4096_k4096 default 73 rv passed
+19:14:48 baseline 2 gemm_trace_m1_n4096_k4096 default 2026 rv passed
+19:14:49 optimized 2 gemm_trace_m1_n4096_k4096 default 2026 rv passed
+finished 3 2

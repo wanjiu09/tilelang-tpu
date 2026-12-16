@@ -1,0 +1,16 @@
+{
+  "experiment": "loop tensor register reuse",
+  "device": "BM1690E",
+  "backend": "rv",
+  "code_commit": "42d82c2d3a06da6b7f770ba6986321a18d75f512",
+  "base_commit": "4e4589ed7cde796e39703ff3e2ad51ac92cfb189",
+  "pcie_timing_samples": 2340,
+  "runs": {
+    "2026-12-16-pr66": {
+      "pcie_timing_samples": 2340,
+      "benchmark": "PR #66",
+      "index": "2026-12-16-pr66/run-index.json",
+      "coverage": "Selected cases only. Each mode has a pilot and an independent GEMM confirmation. See audit.log and the per-case.csv tables."
+    }
+  }
+}
