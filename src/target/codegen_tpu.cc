@@ -24,6 +24,7 @@
 
 #include "codegen_tpu.h"
 #include <tvm/arith/analyzer.h>
+#include <tvm/ir/transform.h>
 #include <tvm/runtime/registry.h>
 #include <tvm/tir/index_map.h>
 #include <tvm/tir/op.h>
@@ -47,11 +48,22 @@
 namespace tvm {
 namespace codegen {
 
+// 0: original emission, 1: preserve unambiguous slots, 2: allocate views.
+constexpr const char *kRVLoopTR = "tl.tpu_rv_loop_tr";
+TVM_REGISTER_PASS_CONFIG_OPTION(kRVLoopTR, Integer);
+
 CodeGenTileLangTPU::CodeGenTileLangTPU(std::string target_chip,
                                        std::string target_programming_model)
     : target_chip_(std::move(target_chip)),
       target_programming_model_(std::move(target_programming_model)) {
   restrict_keyword_ = "global_addr_t";
+  if (target_chip_ == "bm1690e" && target_programming_model_ == "rv") {
+    const auto mode = tvm::transform::PassContext::Current()
+                          ->GetConfig<Integer>(kRVLoopTR, Integer(0))
+                          .value().IntValue();
+    ICHECK(mode >= 0 && mode <= 2) << kRVLoopTR << " expects 0..2";
+    rv_loop_tr_mode_ = static_cast<int>(mode);
+  }
 }
 
 void CodeGenTileLangTPU::PrintFuncPrefix(std::ostream &) {}
@@ -152,6 +164,10 @@ void CodeGenTileLangTPU::VisitStmt_(const tir::ForNode *op) {
       << " must be consumed by a target pass instead of being silently "
          "serialized";
 
+  const auto plan = PlanRVLoopTR(op);
+  for (const auto &view : plan) {
+    EmitRVLocalView(view);
+  }
   if (op->kind == tir::ForKind::kUnrolled) {
     PrintIndent();
     stream << "#pragma unroll\n";
@@ -168,7 +184,12 @@ void CodeGenTileLangTPU::VisitStmt_(const tir::ForNode *op) {
   int for_scope = BeginScope();
   loop_var_ranges_.push_back(
       {op->loop_var, Range::FromMinExtent(op->min, op->extent)});
+  // A planned loop has no nested statements. Never carry bindings across
+  // its exit (including into a tail tile with a different extent).
+  ICHECK(!rv_loop_tr_);
+  rv_loop_tr_ = plan.empty() ? nullptr : &plan;
   PrintStmt(op->body);
+  rv_loop_tr_ = nullptr;
   loop_var_ranges_.pop_back();
   this->EndScope(for_scope);
   PrintIndent();
@@ -628,6 +649,139 @@ inline std::vector<int> StrideIndicesForRank(int rank) {
   return {};
 }
 
+std::vector<CodeGenTileLangTPU::RVLoopTR>
+CodeGenTileLangTPU::PlanRVLoopTR(const ForNode *op) const {
+  const auto *extent = as_const_int(op->extent);
+  const auto *seq = op->body.as<SeqStmtNode>();
+  if (!rv_loop_tr_mode_ || op->kind != ForKind::kSerial || !extent ||
+      *extent < 2 || !seq) {
+    return {};
+  }
+
+  // Only straight-line operations with an audited TR footprint. No
+  // allocations, branches, composite instructions, fences or opaque calls.
+  // The normal operand/alias/bounds checks still run during emission.
+  std::vector<RVLoopTR> requests;
+  for (const Stmt &stmt : seq->seq) {
+    const auto *eval = stmt.as<EvaluateNode>();
+    const auto *call = eval ? eval->value.as<CallNode>() : nullptr;
+    if (!call || !call->op.same_as(builtin::call_extern()) ||
+        call->args.empty()) {
+      return {};
+    }
+    const auto *symbol = call->args[0].as<StringImmNode>();
+    if (!symbol) {
+      return {};
+    }
+    const std::string &name = symbol->value;
+    const bool copy = name == "tl.tpu.copy";
+    const bool gemm = name == "tl.tpu.gemm";
+    const bool elementwise = name == "tl.tpu.mul" || name == "tl.tpu.add" ||
+                             name == "tl.tpu.sub";
+    if ((!copy && !gemm && !elementwise) ||
+        call->args.size() != (copy ? 3U : gemm ? 10U : 4U)) {
+      return {};
+    }
+    std::string dst;
+    const VarNode *dst_var = nullptr;
+    for (size_t i = 1; i <= (copy ? 2U : 3U); ++i) {
+      const auto *region = call->args[i].as<CallNode>();
+      if (!region || !region->op.same_as(tl::RegionOp::Get()) ||
+          region->args.empty()) {
+        return {};
+      }
+      const auto *load = region->args[0].as<BufferLoadNode>();
+      if (!load) {
+        return {};
+      }
+      const auto &buffer = load->buffer;
+      if (copy && buffer.scope() == "global") {
+        // Global addresses stay in the loop. A nested extern used in an
+        // address expression may carry side effects of its own.
+        bool nested = false;
+        tir::PostOrderVisit(call->args[i], [&](const ObjectRef &node) {
+          const auto *c = node.as<CallNode>();
+          nested |= c && c != region;
+        });
+        if (nested) {
+          return {};
+        }
+        continue;
+      }
+      const VarNode *var = buffer->data.get();
+      auto id = var_idmap_.find(var);
+      const DataType dtype = buffer->dtype;
+      if (!buffer_addrs_.count(var) || id == var_idmap_.end() ||
+          buffer.scope() == "local.matrix" || buffer->shape.size() != 2 ||
+          load->indices.size() != 2 || region->args.size() != 4 ||
+          (dtype != DataType::Float(16) && dtype != DataType::BFloat(16) &&
+           dtype != DataType::Float(32)) ||
+          (gemm && i != 3 && dtype == DataType::Float(32))) {
+        return {};
+      }
+      // A whole LMEM region can use the descriptor defined before the
+      // loop. A sliced view would have to retain its own address/strides.
+      for (size_t axis = 0; axis < 2; ++axis) {
+        const auto &index = load->indices[axis];
+        const auto *ramp = index.as<RampNode>();
+        if (!is_zero(ramp ? ramp->base : index) ||
+            !StructuralEqual()(region->args[axis + 2], buffer->shape[axis])) {
+          return {};
+        }
+      }
+      // copy(src, dst), gemm(A, B, C), elementwise(dst, lhs, rhs).
+      const int preferred = elementwise ? (i == 1 ? 10 : i + 6) : i + 7;
+      std::string broadcast;
+      if (elementwise && i == 1) {
+        dst = id->second;
+        dst_var = var;
+      } else if (elementwise && i == 3 &&
+                 descriptor_shape4_.at(var) != descriptor_shape4_.at(dst_var)) {
+        broadcast = dst;
+      }
+      requests.push_back({id->second, TargetDTypeName(dtype), !copy,
+                          broadcast, preferred});
+    }
+  }
+
+  // Give arithmetic operands their usual slots first. In mode 1 leave
+  // conflicting slots in the loop. In mode 2 pin each unique view to a
+  // distinct TR, staying inside the TR8..15 range used by this backend.
+  std::stable_sort(requests.begin(), requests.end(),
+                   [](const auto &a, const auto &b) {
+                     return a.aligned > b.aligned;
+                   });
+  std::vector<RVLoopTR> plan;
+  for (auto view : requests) {
+    if (rv_loop_tr_mode_ == 1 &&
+        std::any_of(requests.begin(), requests.end(), [&](const auto &other) {
+          return other.reg == view.reg && !view.SameView(other);
+        })) {
+      continue;
+    }
+    if (std::any_of(plan.begin(), plan.end(), [&](const auto &p) {
+          return view.SameView(p) && (rv_loop_tr_mode_ == 2 || p.reg == view.reg);
+        })) {
+      continue;
+    }
+    auto busy = [&](int reg) {
+      return std::any_of(plan.begin(), plan.end(),
+                         [&](const auto &p) { return p.reg == reg; });
+    };
+    if (busy(view.reg)) {
+      view.reg = 8;
+      while (busy(view.reg)) {
+        ++view.reg;
+      }
+      if (view.reg > 15) {
+        return {};
+      }
+    }
+    plan.push_back(view);
+  }
+  return plan;
+}
+
 void CodeGenTileLangTPU::VisitExpr_(const CallNode *op, std::ostream &os) {
   auto handle_elementwise = [&, this](const std::string &operation) {
     ICHECK_EQ(op->args.size(), 4U)
@@ -1018,6 +1172,12 @@ void CodeGenTileLangTPU::VisitExpr_(const CallNode *op, std::ostream &os) {
           }
         }
         check_copy_bounds(src_buffer, src_ranges, operand_name);
+        if (is_local && rv_loop_tr_) {
+          // PlanRVLoopTR proved a canonical whole local view, so there is
+          // no loop-local offset to materialize.
+          return std::make_tuple(src_id, scope,
+                                 TargetDTypeName(src_buffer->dtype));
+        }
         std::string new_src_var =
             name_supply_->FreshName(src_buffer->data->name_hint);
         std::string src_shape = Dim4Initializer(LowerRegionToDim4(src_ranges));
