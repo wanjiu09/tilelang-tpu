@@ -1,0 +1,30 @@
+{
+  "target": "BM1690E RV, PCIe, single stream, single resident module",
+  "starting_workload": "validated FP16 dual projection, FP32 outputs",
+  "treatment": "repeat the same aligned g descriptor in TR10 before gate GEMM",
+  "control": "same number of iterations of a scalar loop with compiler barrier, no descriptor setup",
+  "gate_iterations": [
+    1,
+    32
+  ],
+  "writes_per_gate": [
+    0,
+    1,
+    4,
+    16,
+    64
+  ],
+  "matched_blocks": 8,
+  "warmups_per_condition": 5,
+  "timed_launches_per_condition": 30,
+  "timing_boundary": "host submit + stream synchronization, buffers resident",
+  "primary": "within each block take the session medians, form (write_d - sham_d) - (write_0 - sham_0); report the median across blocks and a block-bootstrap 95% interval",
+  "amplification": "32 gate iterations amplify the same site within a launch; use 1 gate iteration to check the unamplified workload",
+  "interpretation": "high-dose cost and low-dose detectability are separate; a descriptor API call is not a single ISA instruction",
+  "measurements_excluded_from_timing": [
+    "module load",
+    "host/device copies",
+    "numerical checks",
+    "warmup"
+  ]
+}

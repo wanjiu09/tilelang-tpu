@@ -1,0 +1,31 @@
+[cmodel-bfloat16-dual_projection]
+{"case": "dual_projection", "dtype": "bfloat16", "numerical_passed": true, "source_passed": true}
+kernel_launch success
+
+[cmodel-bfloat16-fill_accumulate]
+{"case": "fill_accumulate", "dtype": "bfloat16", "numerical_passed": true, "source_passed": true}
+kernel_launch success
+
+[cmodel-bfloat16-rebind]
+{"case": "rebind", "dtype": "bfloat16", "numerical_passed": true, "source_passed": true}
+kernel_launch success
+
+[cmodel-demo-moe-experts]
+{"dtype": "float16", "metrics": {"atol": 0.01, "element_count": 1024, "finite": true, "max_abs_error": 0.0, "mean_abs_error": 0.0, "mismatched_elements": 0, "passed": true, "rtol": 0.01}, "operation": "moe-experts", "status": "passed"}
+kernel_launch success
+
+[cmodel-demo-w8a16-mlp]
+{"dtype": "float16", "metrics": {"atol": 0.01, "element_count": 8192, "finite": true, "max_abs_error": 0.015625, "mean_abs_error": 9.172552381642163e-06, "mismatched_elements": 0, "passed": true, "rtol": 0.01}, "operation": "w8a16-mlp", "status": "passed"}
+kernel_launch success
+
+[cmodel-float16-dual_projection]
+{"case": "dual_projection", "dtype": "float16", "numerical_passed": true, "source_passed": true}
+kernel_launch success
+
+[cmodel-float16-fill_accumulate]
+{"case": "fill_accumulate", "dtype": "float16", "numerical_passed": true, "source_passed": true}
+kernel_launch success
+
+[cmodel-float16-rebind]
+{"case": "rebind", "dtype": "float16", "numerical_passed": true, "source_passed": true}
+kernel_launch success

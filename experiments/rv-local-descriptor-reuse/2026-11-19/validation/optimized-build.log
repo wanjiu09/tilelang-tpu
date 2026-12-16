@@ -1,0 +1,10 @@
+[  2%] Building CXX object CMakeFiles/tilelang_objs.dir/src/target/codegen_tpu.cc.o
+[  4%] Building CXX object CMakeFiles/tilelang_objs.dir/src/target/codegen_rv.cc.o
+[  6%] Building CXX object CMakeFiles/tilelang_objs.dir/src/target/rt_mod_tpu.cc.o
+[  8%] Building CXX object CMakeFiles/tilelang_objs.dir/src/target/codegen_tpukernel.cc.o
+[ 98%] Built target tilelang_objs
+[100%] Linking CXX shared library libtilelang_module.so
+[100%] Built target tilelang_module
+[ 98%] Built target tilelang_objs
+[100%] Linking CXX shared library libtilelang.so
+[100%] Built target tilelang

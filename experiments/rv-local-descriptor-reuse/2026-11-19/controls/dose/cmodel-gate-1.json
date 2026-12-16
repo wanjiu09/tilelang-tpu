@@ -1,0 +1,108 @@
+{
+  "chip": "bm1690e",
+  "runtime": "cmodel",
+  "source_sha256": "d492eb11551a885ac8435f948e42cc7afaae1fb561f27c6888fd5e2cbe502c2e",
+  "elements_per_output": 256,
+  "results": [
+    {
+      "mode": 0,
+      "dose": 0,
+      "gate_iters": 1,
+      "max_abs_errors": [
+        0.0,
+        0.0
+      ],
+      "passed": true
+    },
+    {
+      "mode": 0,
+      "dose": 1,
+      "gate_iters": 1,
+      "max_abs_errors": [
+        0.0,
+        0.0
+      ],
+      "passed": true
+    },
+    {
+      "mode": 0,
+      "dose": 4,
+      "gate_iters": 1,
+      "max_abs_errors": [
+        0.0,
+        0.0
+      ],
+      "passed": true
+    },
+    {
+      "mode": 0,
+      "dose": 16,
+      "gate_iters": 1,
+      "max_abs_errors": [
+        0.0,
+        0.0
+      ],
+      "passed": true
+    },
+    {
+      "mode": 0,
+      "dose": 64,
+      "gate_iters": 1,
+      "max_abs_errors": [
+        0.0,
+        0.0
+      ],
+      "passed": true
+    },
+    {
+      "mode": 1,
+      "dose": 0,
+      "gate_iters": 1,
+      "max_abs_errors": [
+        0.0,
+        0.0
+      ],
+      "passed": true
+    },
+    {
+      "mode": 1,
+      "dose": 1,
+      "gate_iters": 1,
+      "max_abs_errors": [
+        0.0,
+        0.0
+      ],
+      "passed": true
+    },
+    {
+      "mode": 1,
+      "dose": 4,
+      "gate_iters": 1,
+      "max_abs_errors": [
+        0.0,
+        0.0
+      ],
+      "passed": true
+    },
+    {
+      "mode": 1,
+      "dose": 16,
+      "gate_iters": 1,
+      "max_abs_errors": [
+        0.0,
+        0.0
+      ],
+      "passed": true
+    },
+    {
+      "mode": 1,
+      "dose": 64,
+      "gate_iters": 1,
+      "max_abs_errors": [
+        0.0,
+        0.0
+      ],
+      "passed": true
+    }
+  ]
+}

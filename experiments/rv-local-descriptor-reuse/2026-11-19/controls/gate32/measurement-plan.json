@@ -1,0 +1,19 @@
+{
+  "target": "BM1690E, PCIe, RISC-V tensor",
+  "workload": "One TileLang PrimFunc; 32 gate projections in a single launch followed by one up projection. Each gate uses the same weight and activation and resets the output before its GEMM. No synthetic descriptor writes.",
+  "variants": ["baseline", "optimized"],
+  "independent_variable": "TileLang compiler version: unchanged commit vs the same commit with descriptor reuse changes",
+  "primary": {
+    "metric": "host time for one resident module launch followed by stream synchronization",
+    "paired_blocks": 12,
+    "samples_per_variant_per_block": 50
+  },
+  "secondary": {
+    "metric": "host time per launch for 16 same-stream asynchronous submits followed by one synchronization",
+    "paired_blocks": 12,
+    "batches_per_variant_per_block": 20
+  },
+  "controls": "Same DSL, inputs, device, stream/core configuration, device toolchain and flags, native runner for a given timing mode. Alternate paired order equally. Fresh process for every module measurement.",
+  "validation": "Compare both outputs to the numerical reference, audit emitted loop and removed configuration sites, verify both board module identities.",
+  "analysis": "For each mode take the median within each session. Report the geometric mean of session medians for each compiler and 100 * (1 - geometric mean of paired optimized/baseline ratios) with a 95% percentile bootstrap interval resampling the 12 pairs. Positive percentages denote lower optimized elapsed time. Also report faster-pair counts. No launch outlier removal."
+}

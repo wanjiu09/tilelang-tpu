@@ -1,0 +1,95 @@
+{
+  "baseline_commit": "122bc59aa0785a2bc1067c071984bc185b1c7b79",
+  "target": "bm1690e / rv",
+  "cases": {
+    "dual_projection": {
+      "rvt_tr_source_sites_before_after": [
+        13,
+        10
+      ],
+      "rvt_tr_calls_per_kernel_from_loop_bounds_before_after": [
+        13,
+        10
+      ],
+      "removed": [
+        {
+          "baseline_line": 57,
+          "slot": 10,
+          "trip_count_product": 1
+        },
+        {
+          "baseline_line": 69,
+          "slot": 8,
+          "trip_count_product": 1
+        },
+        {
+          "baseline_line": 71,
+          "slot": 10,
+          "trip_count_product": 1
+        }
+      ],
+      "only_change": "delete redundant HW_ALIGN_LAYOUT rvt_tr calls"
+    },
+    "moe_experts": {
+      "rvt_tr_source_sites_before_after": [
+        56,
+        52
+      ],
+      "rvt_tr_calls_per_kernel_from_loop_bounds_before_after": [
+        221,
+        205
+      ],
+      "removed": [
+        {
+          "baseline_line": 182,
+          "slot": 10,
+          "trip_count_product": 4
+        },
+        {
+          "baseline_line": 194,
+          "slot": 8,
+          "trip_count_product": 4
+        },
+        {
+          "baseline_line": 196,
+          "slot": 10,
+          "trip_count_product": 4
+        },
+        {
+          "baseline_line": 380,
+          "slot": 10,
+          "trip_count_product": 4
+        }
+      ],
+      "only_change": "delete redundant HW_ALIGN_LAYOUT rvt_tr calls"
+    },
+    "w8a16_mlp": {
+      "rvt_tr_source_sites_before_after": [
+        68,
+        65
+      ],
+      "rvt_tr_calls_per_kernel_from_loop_bounds_before_after": [
+        2420,
+        2276
+      ],
+      "removed": [
+        {
+          "baseline_line": 171,
+          "slot": 10,
+          "trip_count_product": 64
+        },
+        {
+          "baseline_line": 191,
+          "slot": 10,
+          "trip_count_product": 64
+        },
+        {
+          "baseline_line": 405,
+          "slot": 10,
+          "trip_count_product": 16
+        }
+      ],
+      "only_change": "delete redundant HW_ALIGN_LAYOUT rvt_tr calls"
+    }
+  }
+}

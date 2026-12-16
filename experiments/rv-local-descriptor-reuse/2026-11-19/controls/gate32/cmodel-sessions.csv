@@ -1,0 +1,3 @@
+case,status,returncode,wall_seconds
+baseline,passed,0,3.338168902999314
+optimized,passed,0,3.3471820739941904

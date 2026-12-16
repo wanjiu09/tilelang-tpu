@@ -1,0 +1,24 @@
+{
+  "single": {
+    "baseline_us": 71.75115002347799,
+    "optimized_us": 71.37958538460352,
+    "paired_latency_reduction_pct": 0.5178518236333085,
+    "percentile_95_pct": [
+      -1.3098071891014134,
+      2.2883710704809226
+    ],
+    "faster_pairs": 7,
+    "paired_blocks": 12
+  },
+  "batch16": {
+    "baseline_us": 25.937922236543738,
+    "optimized_us": 25.26025151995289,
+    "paired_latency_reduction_pct": 2.6126638456648643,
+    "percentile_95_pct": [
+      1.4155052535073653,
+      3.426054928682184
+    ],
+    "faster_pairs": 11,
+    "paired_blocks": 12
+  }
+}

@@ -1,0 +1,23 @@
+[128-baseline]
+{"atol": 0.01, "element_count": 8192, "finite": true, "max_abs_error": 0.0078125, "mean_abs_error": 7.686379831284285e-06, "mismatched_elements": 0, "passed": true, "rtol": 0.01}
+kernel_launch success
+
+[128-optimized]
+{"atol": 0.01, "element_count": 8192, "finite": true, "max_abs_error": 0.0078125, "mean_abs_error": 7.686379831284285e-06, "mismatched_elements": 0, "passed": true, "rtol": 0.01}
+kernel_launch success
+
+[256-baseline]
+{"atol": 0.01, "element_count": 8192, "finite": true, "max_abs_error": 0.015625, "mean_abs_error": 9.172552381642163e-06, "mismatched_elements": 0, "passed": true, "rtol": 0.01}
+kernel_launch success
+
+[256-optimized]
+{"atol": 0.01, "element_count": 8192, "finite": true, "max_abs_error": 0.015625, "mean_abs_error": 9.172552381642163e-06, "mismatched_elements": 0, "passed": true, "rtol": 0.01}
+kernel_launch success
+
+[512-baseline]
+{"atol": 0.01, "element_count": 8192, "finite": true, "max_abs_error": 0.015625, "mean_abs_error": 1.135747879743576e-05, "mismatched_elements": 0, "passed": true, "rtol": 0.01}
+kernel_launch success
+
+[512-optimized]
+{"atol": 0.01, "element_count": 8192, "finite": true, "max_abs_error": 0.015625, "mean_abs_error": 1.135747879743576e-05, "mismatched_elements": 0, "passed": true, "rtol": 0.01}
+kernel_launch success

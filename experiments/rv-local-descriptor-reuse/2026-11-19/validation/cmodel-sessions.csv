@@ -1,0 +1,9 @@
+case,status,returncode,wall_seconds
+cmodel-bfloat16-dual_projection,passed,0,3.127473895998264
+cmodel-bfloat16-fill_accumulate,passed,0,2.921643026995298
+cmodel-bfloat16-rebind,passed,0,2.7256382139967172
+cmodel-demo-moe-experts,passed,0,3.439544961998763
+cmodel-demo-w8a16-mlp,passed,0,3.4122978399973363
+cmodel-float16-dual_projection,passed,0,2.745145938002679
+cmodel-float16-fill_accumulate,passed,0,2.6581986290038913
+cmodel-float16-rebind,passed,0,2.8835199999957695

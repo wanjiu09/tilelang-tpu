@@ -1,0 +1,7 @@
+[baseline]
+{"elements_per_output": 256, "max_abs_error": [0.0, 0.0], "numerical_passed": true}
+kernel_launch success
+
+[optimized]
+{"elements_per_output": 256, "max_abs_error": [0.0, 0.0], "numerical_passed": true}
+kernel_launch success
