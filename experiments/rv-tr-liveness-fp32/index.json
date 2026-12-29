@@ -1,0 +1,154 @@
+{
+  "experiment": "RV tensor register reuse and FP32 scalar cast elimination",
+  "device": "BM1690E",
+  "backend": "rv",
+  "benchmark": "tpu_benchmark (PR #66)",
+  "date": "2026-12-29",
+  "benchmark_revision": "4e4589ed7cde796e39703ff3e2ad51ac92cfb189",
+  "branch_base": "8a38f231c8c611b665ce7949ea7e470224bc3185",
+  "changes": {
+    "tr_liveness": {
+      "commit": "4d09ecb6207c6c92c31ba00169028643d6546051",
+      "source": {
+        "files": 4,
+        "additions": 479,
+        "deletions": 108
+      },
+      "regression_tests": {
+        "files": 1,
+        "additions": 206,
+        "deletions": 7
+      }
+    },
+    "fp32_port": {
+      "commit": "e5746ad91945d29e952fd95d873795a9ce8ed891",
+      "ported_from": "3656bdd6db02eb4cc18c6eaf6ecd4123fa58bce7",
+      "source": {
+        "files": 1,
+        "additions": 7,
+        "deletions": 4
+      },
+      "regression_tests": {
+        "files": 1,
+        "additions": 93,
+        "deletions": 0
+      }
+    }
+  },
+  "builds": {
+    "config_keys": [
+      "tl.tpu_rv_loop_tr",
+      "tl.tpu_rv_tr_reuse"
+    ],
+    "baseline": {
+      "source": "tr_liveness",
+      "config": [
+        0,
+        0
+      ]
+    },
+    "tr_only": {
+      "source": "tr_liveness",
+      "config": [
+        2,
+        2
+      ]
+    },
+    "fp32_only": {
+      "source": "fp32_port",
+      "config": [
+        0,
+        0
+      ]
+    },
+    "combined": {
+      "source": "fp32_port",
+      "config": [
+        2,
+        2
+      ]
+    }
+  },
+  "validation": {
+    "regression_tests_passed": 85,
+    "scalar_edge_cases_passed": 14,
+    "cmodel_fp32_port_tasks": 660,
+    "cmodel_prior_tasks_verified": 660,
+    "cmodel_instrumented_counter_runs": 330,
+    "matched_cmodel_inputs_with_identical_outputs": 330,
+    "matched_device_inputs_with_identical_outputs": 330
+  },
+  "main_run": {
+    "families": 15,
+    "default_configurations": 161,
+    "extra_gemm_schedules": 4,
+    "combinations": 165,
+    "seeds": [
+      73,
+      2026
+    ],
+    "cores": 1,
+    "warmups": 5,
+    "repeats": 15,
+    "device_time_csr_hz": 50000000,
+    "pcie_tasks_passed": 1320,
+    "timed_samples": 19800,
+    "timing": "Device 0 only. One kernel per process. Rotate builds and reverse their order across seeds.",
+    "interruption": "After 97 combinations a module load timed out. The incomplete combination was rerun in full on device 0 after health checks. Unpaired attempts and the alternate device probe are excluded."
+  },
+  "metrics": {
+    "latency_us": "Median of the two per-seed medians, each based on 15 device times.",
+    "drop_pct": "100 * (1 - new / old). Positive values indicate shorter latency. Family results use the geometric mean of latency ratios.",
+    "comparisons": "fp32_on_tr compares combined to tr_only. tr_on_fp32 compares combined to fp32_only. All others compare to baseline.",
+    "classification": "Faster and slower use a 1% threshold. Smaller absolute changes count as within 1%.",
+    "removed_casts": "Dynamic CModel count of FP32 identity casts per invocation, summed once per combination for aggregates. Device timings are uninstrumented."
+  },
+  "results": {
+    "fp32_on_tr": {
+      "geomean_pct": 6.72194,
+      "median_pct": 2.06504,
+      "summed_pct": 3.32267
+    },
+    "combined": {
+      "geomean_pct": 6.94424,
+      "median_pct": 2.56775,
+      "summed_pct": 3.48532
+    },
+    "tr_only": {
+      "geomean_pct": 0.23832,
+      "median_pct": 0.10939,
+      "summed_pct": 0.16824
+    },
+    "fp32_only": {
+      "geomean_pct": 6.67045,
+      "median_pct": 1.91783,
+      "summed_pct": 3.24778
+    },
+    "affected_combinations": 129,
+    "removed_casts": 191764,
+    "affected_fp32_on_tr": {
+      "geomean_pct": 8.51562,
+      "median_pct": 3.32094,
+      "summed_pct": 3.65236
+    },
+    "affected_at_least_1pct_faster_on_both_seeds": 94,
+    "affected_at_least_1pct_slower": 0,
+    "identical_binary_controls": 36
+  },
+  "followup": {
+    "selected_combinations": 4,
+    "main_block": 0,
+    "additional_blocks": [
+      2,
+      3
+    ],
+    "additional_device_tasks": 64,
+    "additional_timed_samples": 960,
+    "included_in_main_run": false
+  },
+  "tables": [
+    "families.csv",
+    "cases.csv",
+    "repeats.csv"
+  ]
+}
