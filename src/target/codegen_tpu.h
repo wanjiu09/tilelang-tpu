@@ -35,6 +35,7 @@
 #include <utility>
 #include <vector>
 
+#include "rv_tr_allocator.h"
 #include "target/source/codegen_c.h"
 
 namespace tvm {
@@ -48,6 +49,7 @@ public:
   // CodeGenC overrides required by the TPU source ABI.
   void PrintFuncPrefix(std::ostream &os) final;
   void PrintExtraAttrs(const PrimFunc &f, std::ostream &os) final;
+  void VisitStmt_(const SeqStmtNode *op) final;
   void VisitStmt_(const ForNode *op) final;
   void PrintStorageSync(const CallNode *op) final;
   void PrintStorageScope(const std::string &scope,
@@ -93,21 +95,15 @@ private:
   // A TR holds a view, not the contents of the tile. In a whole-buffer
   // loop each compiler-owned descriptor has a fixed address/shape/stride.
   // DMA, native compute and zero-stride broadcast are separate views.
-  struct RVLoopTR {
-    std::string tensor;
-    std::string dtype;
-    bool aligned;
-    std::string broadcast_to;
-    int reg;
-
-    bool SameView(const RVLoopTR &other) const {
-      return tensor == other.tensor && dtype == other.dtype &&
-             aligned == other.aligned && broadcast_to == other.broadcast_to;
-    }
-  };
+  using RVLoopTR = rv_tr::View;
+  int rv_tr_reuse_{0};
+  const rv_tr::Step *rv_tr_step_{nullptr};
+  bool CollectRVTRUses(const Stmt &stmt, bool legacy_loop,
+                       rv_tr::Uses *requests) const;
+  const rv_tr::Binding &RVBinding(int reg) const;
   int rv_loop_tr_mode_{0};
   const std::vector<RVLoopTR> *rv_loop_tr_{nullptr};
-  std::vector<RVLoopTR> PlanRVLoopTR(const ForNode *op) const;
+  rv_tr::Uses PlanRVLoopTR(const ForNode *op, bool allow_partial) const;
   void EmitRVLocalView(const RVLoopTR &view);
   int BindRVLocal(const std::string &tensor, int reg, const std::string &dtype,
                   bool aligned, const std::string &broadcast_to = "");

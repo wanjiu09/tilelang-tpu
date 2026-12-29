@@ -252,10 +252,33 @@ void CodeGenTileLangTPU::EmitRVLocalView(const RVLoopTR &view) {
          << ".stride.h, 0});\n";
 }
 
+const rv_tr::Binding &CodeGenTileLangTPU::RVBinding(int reg) const {
+  ICHECK(rv_tr_step_);
+  const auto &step = *rv_tr_step_;
+  auto it = std::find_if(step.begin(), step.end(), [&](const auto &binding) {
+    return binding.request.reg == reg;
+  });
+  ICHECK(it != step.end()) << "Missing RV TR operand " << reg;
+  return *it;
+}
+
 int CodeGenTileLangTPU::BindRVLocal(const std::string &tensor, int reg,
                                     const std::string &dtype, bool aligned,
                                     const std::string &broadcast_to) {
   const RVLoopTR request{tensor, dtype, aligned, broadcast_to, reg};
+  if (rv_tr_step_) {
+    const auto &binding = RVBinding(reg);
+    ICHECK(binding.request.SameView(request) ||
+           (binding.request.tensor.empty() && binding.configure &&
+            binding.request.dtype == dtype && !aligned && broadcast_to.empty()))
+        << "RV TR plan and emitted view disagree for " << tensor;
+    if (binding.configure) {
+      auto view = request;
+      view.reg = binding.slot;
+      EmitRVLocalView(view);
+    }
+    return binding.slot;
+  }
   if (rv_loop_tr_) {
     for (const auto &view : *rv_loop_tr_) {
       if ((rv_loop_tr_mode_ == 2 || reg == view.reg) &&
@@ -374,9 +397,9 @@ void CodeGenTileLangTPU::EmitRVMatrixCopy(const std::string &src,
 void CodeGenTileLangTPU::EmitRVFill(const std::string &dst, DataType dtype,
                                     double value) {
   const auto type = RVDTypeName(dtype);
-  EmitRVDescriptor(dst, 10, false, type, true);
+  const int reg = BindRVLocal(dst, 10, type, true);
   EmitRVConstant(value, type);
-  stream << "rvt_cp(10, 1);\n";
+  stream << "rvt_cp(" << reg << ", 1);\n";
 }
 
 void CodeGenTileLangTPU::EmitRVGemm(const std::string &a, const std::string &b,
