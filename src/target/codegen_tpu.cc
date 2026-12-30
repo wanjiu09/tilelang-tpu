@@ -24,6 +24,7 @@
 
 #include "codegen_tpu.h"
 #include <tvm/arith/analyzer.h>
+#include <tvm/ir/transform.h>
 #include <tvm/runtime/registry.h>
 #include <tvm/tir/index_map.h>
 #include <tvm/tir/op.h>
@@ -47,11 +48,30 @@
 namespace tvm {
 namespace codegen {
 
+// 0: original emission, 1: preserve unambiguous slots, 2: allocate views.
+constexpr const char *kRVLoopTR = "tl.tpu_rv_loop_tr";
+TVM_REGISTER_PASS_CONFIG_OPTION(kRVLoopTR, Integer);
+// 0: original emission, 1: eliminate same-slot writes, 2: also rename by lifetime.
+constexpr const char *kRVTRReuse = "tl.tpu_rv_tr_reuse";
+TVM_REGISTER_PASS_CONFIG_OPTION(kRVTRReuse, Integer);
+
 CodeGenTileLangTPU::CodeGenTileLangTPU(std::string target_chip,
                                        std::string target_programming_model)
     : target_chip_(std::move(target_chip)),
       target_programming_model_(std::move(target_programming_model)) {
   restrict_keyword_ = "global_addr_t";
+  if (target_chip_ == "bm1690e" && target_programming_model_ == "rv") {
+    const auto mode = tvm::transform::PassContext::Current()
+                          ->GetConfig<Integer>(kRVLoopTR, Integer(2))
+                          .value().IntValue();
+    ICHECK(mode >= 0 && mode <= 2) << kRVLoopTR << " expects 0..2";
+    rv_loop_tr_mode_ = static_cast<int>(mode);
+    const auto reuse = tvm::transform::PassContext::Current()
+                           ->GetConfig<Integer>(kRVTRReuse, Integer(2))
+                           .value().IntValue();
+    ICHECK(reuse >= 0 && reuse <= 2) << kRVTRReuse << " expects 0..2";
+    rv_tr_reuse_ = static_cast<int>(reuse);
+  }
 }
 
 void CodeGenTileLangTPU::PrintFuncPrefix(std::ostream &) {}
@@ -143,6 +163,62 @@ static inline void __tilelang_store_i32(global_addr_t addr, int32_t value) {
   return CodeGenC::Finish();
 }
 
+void CodeGenTileLangTPU::VisitStmt_(const SeqStmtNode *op) {
+  if (!rv_tr_reuse_ ||
+      (rv_loop_tr_ && !(rv_loop_tr_mode_ == 2 && rv_tr_reuse_ == 2))) {
+    CodeGenC::VisitStmt_(op);
+    return;
+  }
+
+  // Only a fully pinned loop leaves every other slot untouched. A partial
+  // plan or an unrecognized statement terminates the enclosing region.
+  std::vector<rv_tr::Uses> region;
+  size_t begin = 0;
+  auto flush = [&]() {
+    if (region.empty()) {
+      return;
+    }
+    const rv_tr::Uses empty;
+    const auto plan = rv_tr::Allocate(region, rv_loop_tr_ ? *rv_loop_tr_ : empty,
+                                      rv_tr_reuse_ == 2);
+    for (size_t i = 0; i < plan.size(); ++i) {
+      rv_tr_step_ = &plan[i];
+      PrintStmt(op->seq[begin + i]);
+      rv_tr_step_ = nullptr;
+    }
+    region.clear();
+  };
+  for (size_t i = 0; i < op->seq.size(); ++i) {
+    const Stmt &stmt = op->seq[i];
+    rv_tr::Uses uses;
+    const bool supported = CollectRVTRUses(stmt, false, &uses);
+    bool partial = false;
+    if (!supported && !rv_loop_tr_ && rv_loop_tr_mode_ == 2 &&
+        rv_tr_reuse_ == 2) {
+      if (const auto *loop = stmt.as<ForNode>()) {
+        // Reuse incoming bindings for the pinned subset. Scratch slots
+        // have no guaranteed value at exit, so end the region here.
+        uses = PlanRVLoopTR(loop, true);
+        partial = !uses.empty();
+      }
+    }
+    if (supported || partial) {
+      if (region.empty()) {
+        begin = i;
+      }
+      region.push_back(std::move(uses));
+      if (partial) {
+        flush();
+      }
+    } else {
+      flush();
+      ICHECK(!rv_loop_tr_);
+      PrintStmt(stmt);
+    }
+  }
+  flush();
+}
+
 void CodeGenTileLangTPU::VisitStmt_(const tir::ForNode *op) {
   ICHECK(op->kind == tir::ForKind::kSerial ||
          op->kind == tir::ForKind::kUnrolled)
@@ -152,6 +228,24 @@ void CodeGenTileLangTPU::VisitStmt_(const tir::ForNode *op) {
       << " must be consumed by a target pass instead of being silently "
          "serialized";
 
+  rv_tr::Uses plan;
+  if (rv_tr_step_) {
+    // The surrounding sequence already assigned this loop's invariant views.
+    for (const auto &binding : *rv_tr_step_) {
+      auto view = binding.request;
+      view.reg = binding.slot;
+      plan.push_back(view);
+      if (binding.configure) {
+        EmitRVLocalView(view);
+      }
+    }
+    rv_tr_step_ = nullptr;
+  } else {
+    plan = PlanRVLoopTR(op, true);
+    for (const auto &view : plan) {
+      EmitRVLocalView(view);
+    }
+  }
   if (op->kind == tir::ForKind::kUnrolled) {
     PrintIndent();
     stream << "#pragma unroll\n";
@@ -168,7 +262,12 @@ void CodeGenTileLangTPU::VisitStmt_(const tir::ForNode *op) {
   int for_scope = BeginScope();
   loop_var_ranges_.push_back(
       {op->loop_var, Range::FromMinExtent(op->min, op->extent)});
+  // Only the preheader's invariant views are live at the back edge.
+  // Each iteration establishes its temporary bindings from scratch.
+  const auto *outer = rv_loop_tr_;
+  rv_loop_tr_ = plan.empty() ? nullptr : &plan;
   PrintStmt(op->body);
+  rv_loop_tr_ = outer;
   loop_var_ranges_.pop_back();
   this->EndScope(for_scope);
   PrintIndent();
@@ -628,6 +727,175 @@ inline std::vector<int> StrideIndicesForRank(int rank) {
   return {};
 }
 
+// Collect only instructions whose complete TR footprint is known. Operand,
+// ownership and bounds validation is still performed by the normal emitter.
+bool CodeGenTileLangTPU::CollectRVTRUses(const Stmt &stmt, bool legacy_loop,
+                                        rv_tr::Uses *requests) const {
+  if (const auto *loop = stmt.as<ForNode>()) {
+    if (legacy_loop || rv_loop_tr_mode_ != 2 || !as_const_int(loop->min)) {
+      return false;
+    }
+    *requests = PlanRVLoopTR(loop, false);
+    return !requests->empty();
+  }
+  const auto *eval = stmt.as<EvaluateNode>();
+  const auto *call = eval ? eval->value.as<CallNode>() : nullptr;
+  if (!call || !call->op.same_as(builtin::call_extern()) || call->args.empty()) {
+    return false;
+  }
+  const auto *symbol = call->args[0].as<StringImmNode>();
+  if (!symbol) {
+    return false;
+  }
+  const std::string &name = symbol->value;
+  const bool copy = name == "tl.tpu.copy";
+  const bool fill = !legacy_loop && name == "tl.tpu.fill";
+  const bool gemm = name == "tl.tpu.gemm";
+  const bool elementwise =
+      name == "tl.tpu.mul" || name == "tl.tpu.add" || name == "tl.tpu.sub" ||
+      (!legacy_loop && (name == "tl.tpu.max" || name == "tl.tpu.div"));
+  if ((!copy && !fill && !gemm && !elementwise) ||
+      call->args.size() != ((copy || fill) ? 3U : gemm ? 10U : 4U)) {
+    return false;
+  }
+  std::string dst;
+  const VarNode *dst_var = nullptr;
+  for (size_t i = 1; i <= (fill ? 1U : copy ? 2U : 3U); ++i) {
+    const auto *region = call->args[i].as<CallNode>();
+    if (!region || !region->op.same_as(tl::RegionOp::Get()) ||
+        region->args.empty()) {
+      return false;
+    }
+    const auto *load = region->args[0].as<BufferLoadNode>();
+    if (!load) {
+      return false;
+    }
+    const auto &buffer = load->buffer;
+    // A nested extern in an address expression may have side effects.
+    if (copy) {
+      bool nested = false;
+      tir::PostOrderVisit(call->args[i], [&](const ObjectRef &node) {
+        const auto *c = node.as<CallNode>();
+        nested |= c && c != region;
+      });
+      if (nested) {
+        return false;
+      }
+      if (buffer.scope() == "global") {
+        continue;
+      }
+    }
+    const VarNode *var = buffer->data.get();
+    auto id = var_idmap_.find(var);
+    const DataType dtype = buffer->dtype;
+    if (!buffer_addrs_.count(var) || id == var_idmap_.end() ||
+        buffer.scope() == "local.matrix" || buffer->shape.size() != 2 ||
+        load->indices.size() != 2 || region->args.size() != 4 ||
+        (dtype != DataType::Float(16) && dtype != DataType::BFloat(16) &&
+         dtype != DataType::Float(32)) ||
+        (gemm && i != 3 && dtype == DataType::Float(32))) {
+      return false;
+    }
+    // A sliced copy is a fresh view every time. Retain the original
+    // address and stride calculation, and never hoist it out of a loop.
+    bool whole = true;
+    for (size_t axis = 0; axis < 2; ++axis) {
+      const auto &index = load->indices[axis];
+      const auto *ramp = index.as<RampNode>();
+      if (!is_zero(ramp ? ramp->base : index) ||
+          !StructuralEqual()(region->args[axis + 2], buffer->shape[axis])) {
+        whole = false;
+        break;
+      }
+    }
+    if (!whole && (legacy_loop || !copy)) {
+      return false;
+    }
+    // copy(src, dst), gemm(A, B, C), elementwise(dst, lhs, rhs).
+    const int preferred = (elementwise || fill) ? (i == 1 ? 10 : i + 6) : i + 7;
+    std::string broadcast;
+    if (elementwise && i == 1) {
+      dst = id->second;
+      dst_var = var;
+    } else if (elementwise && i == 3 &&
+               descriptor_shape4_.at(var) != descriptor_shape4_.at(dst_var)) {
+      broadcast = dst;
+    }
+    requests->push_back({whole ? id->second : "", TargetDTypeName(dtype),
+                         !copy, broadcast, preferred});
+  }
+  return true;
+}
+
+std::vector<CodeGenTileLangTPU::RVLoopTR>
+CodeGenTileLangTPU::PlanRVLoopTR(const ForNode *op, bool allow_partial) const {
+  const auto *extent = as_const_int(op->extent);
+  const auto *seq = op->body.as<SeqStmtNode>();
+  if (!rv_loop_tr_mode_ || op->kind != ForKind::kSerial || !extent ||
+      *extent < 2 || !seq) {
+    return {};
+  }
+
+  if (rv_tr_reuse_ == 2 && rv_loop_tr_mode_ == 2) {
+    if (!as_const_int(op->min)) {
+      return {};
+    }
+    std::vector<rv_tr::Uses> steps;
+    for (const Stmt &stmt : seq->seq) {
+      steps.emplace_back();
+      if (!CollectRVTRUses(stmt, false, &steps.back())) {
+        return {};
+      }
+    }
+    return rv_tr::SelectPins(steps, allow_partial);
+  }
+
+  // Preserve the original loop-only policy for all other configurations.
+  rv_tr::Uses requests;
+  for (const Stmt &stmt : seq->seq) {
+    if (!CollectRVTRUses(stmt, true, &requests)) {
+      return {};
+    }
+  }
+
+  // Give arithmetic operands their usual slots first. In mode 1 leave
+  // conflicting slots in the loop. In mode 2 pin each unique view to a
+  // distinct TR, staying inside the TR8..15 range used by this backend.
+  std::stable_sort(requests.begin(), requests.end(),
+                   [](const auto &a, const auto &b) {
+                     return a.aligned > b.aligned;
+                   });
+  std::vector<RVLoopTR> plan;
+  for (auto view : requests) {
+    if (rv_loop_tr_mode_ == 1 &&
+        std::any_of(requests.begin(), requests.end(), [&](const auto &other) {
+          return other.reg == view.reg && !view.SameView(other);
+        })) {
+      continue;
+    }
+    if (std::any_of(plan.begin(), plan.end(), [&](const auto &p) {
+          return view.SameView(p) && (rv_loop_tr_mode_ == 2 || p.reg == view.reg);
+        })) {
+      continue;
+    }
+    auto busy = [&](int reg) {
+      return std::any_of(plan.begin(), plan.end(),
+                         [&](const auto &p) { return p.reg == reg; });
+    };
+    if (busy(view.reg)) {
+      view.reg = 8;
+      while (busy(view.reg)) {
+        ++view.reg;
+      }
+      if (view.reg > 15) {
+        return {};
+      }
+    }
+    plan.push_back(view);
+  }
+  return plan;
+}
+
 void CodeGenTileLangTPU::VisitExpr_(const CallNode *op, std::ostream &os) {
   auto handle_elementwise = [&, this](const std::string &operation) {
     ICHECK_EQ(op->args.size(), 4U)
@@ -918,7 +1186,7 @@ void CodeGenTileLangTPU::VisitExpr_(const CallNode *op, std::ostream &os) {
       };
       auto process_copy = [&, this](const tl::RegionOp &src,
                                     const Array<Range> &src_ranges,
-                                    const char *operand_name)
+                                    const char *operand_name, int reg)
           -> std::tuple<std::string, std::string, std::string> {
         auto src_buffer = src.GetBuffer();
         const std::string scope = src_buffer.scope();
@@ -1018,6 +1286,12 @@ void CodeGenTileLangTPU::VisitExpr_(const CallNode *op, std::ostream &os) {
           }
         }
         check_copy_bounds(src_buffer, src_ranges, operand_name);
+        if (is_local && (rv_tr_step_ ? !RVBinding(reg).request.tensor.empty()
+                                     : rv_loop_tr_ != nullptr)) {
+          // The planner proved a whole local view with a canonical address.
+          return std::make_tuple(src_id, scope,
+                                 TargetDTypeName(src_buffer->dtype));
+        }
         std::string new_src_var =
             name_supply_->FreshName(src_buffer->data->name_hint);
         std::string src_shape = Dim4Initializer(LowerRegionToDim4(src_ranges));
@@ -1096,9 +1370,9 @@ void CodeGenTileLangTPU::VisitExpr_(const CallNode *op, std::ostream &os) {
             << Dim4Initializer(src_shape4)
             << ", destination=" << Dim4Initializer(dst_shape4);
         auto [src_var_id, src_scope, src_dtype] =
-            process_copy(src, src_ranges, "src");
+            process_copy(src, src_ranges, "src", 8);
         auto [dst_var_id, dst_scope, dst_dtype] =
-            process_copy(dst, dst_ranges, "dst");
+            process_copy(dst, dst_ranges, "dst", 9);
         auto is_fp8 = [](const std::string &dtype) {
           return dtype == "DT_FP8E4M3" || dtype == "DT_FP8E5M2";
         };
